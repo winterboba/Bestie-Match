@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestie Match</title>
+<meta name="claude:search" content="A playful sunscreen quiz for the Bestie on Duty campaign by Aiken Sunscreen. Answer three quick questions about your skin and your goal, and a mascot bestie is matched to you with a personalised skin profile and the matching sunscreen. Bright yellow, blue and red sticker-style design with flower mascots, like a beauty brand's skin analysis or personality quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#0453a6;--navy:#0b1f4a;--red:#dd201c;--lb:#95afd3;--sky:#dfe9f6;--yel:#fbe560;--ink:#14245a;--cream:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button{font-family:Fredoka,Nunito,sans-serif}
+button{cursor:pointer;border:0;font:inherit}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.waves{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;justify-content:center;padding:6px 0 10px}
+header img{width:min(440px,80vw)}
+.view{display:none;animation:in .45s cubic-bezier(.2,1.4,.4,1)}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.12,.92)}80%{transform:scale(.96,1.04)}100%{transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* start */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 0}
+.hero h1{font-size:clamp(38px,6vw,58px);line-height:1.02;margin:0 0 14px;color:var(--blue)}
+.hero p{margin:0 0 24px;font-size:19px;max-width:30em}
+.hero .bestie{width:100%;max-width:420px;justify-self:center;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 14px 18px rgba(4,83,166,.18))}
+.go{background:var(--red);color:#fff;font-size:24px;font-weight:700;padding:16px 38px;border-radius:999px;box-shadow:0 6px 0 #a5130f;transition:transform .12s}
+.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a5130f}
+.cast{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:22px}
+.cast img{width:clamp(62px,12vw,112px);animation:bob 2.4s ease-in-out infinite}
+.note{font-size:14px;color:#56628a;text-align:center;margin-top:10px}
+
+/* quiz */
+.phone{max-width:440px;margin:6px auto 0;background:var(--cream);border:7px solid var(--navy);border-radius:46px;padding:26px 22px 30px;box-shadow:0 18px 40px rgba(11,31,74,.18);position:relative}
+.phone::before{content:"";position:absolute;top:10px;left:50%;width:96px;height:10px;margin-left:-48px;border-radius:9px;background:var(--navy)}
+.tag{display:inline-block;background:var(--yel);color:var(--navy);font:600 13px/1 Fredoka;padding:6px 12px;border-radius:999px;transform:rotate(-3deg)}
+.prog{display:flex;gap:8px;margin:18px 0 6px}.prog i{flex:1;height:8px;border-radius:9px;background:#d9e2f0}.prog i.on{background:var(--blue)}
+.qn{font:600 14px Fredoka;color:#6a7698}
+.q{font-size:30px;line-height:1.1;margin:8px 0 20px;color:var(--navy)}
+.opts{display:grid;gap:12px}
+.opt{min-height:56px;padding:12px 20px;border-radius:999px;background:#fff;border:3px solid var(--navy);color:var(--navy);font-size:19px;font-weight:600;text-align:left;display:flex;align-items:center;gap:12px;transition:background .15s,transform .15s}
+.opt:hover{background:var(--sky)}
+.opt.sel{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.03)}
+.opt b{font:inherit;width:30px;height:30px;flex:none;border-radius:50%;background:var(--yel);color:var(--navy);display:grid;place-items:center;font-size:15px}
+.back{background:none;color:#56628a;font-weight:600;margin-top:16px;padding:10px 4px;min-height:44px}
+
+/* analysing */
+.ana{text-align:center;padding:40px 0}
+.ana .ring{width:230px;height:230px;margin:0 auto 22px;position:relative}
+.ana .ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:10px dashed var(--yel);animation:spin 3s linear infinite}
+.ana .ring img{position:absolute;inset:22px;width:186px;animation:bob 1s ease-in-out infinite}
+.ana h2{font-size:30px;color:var(--blue);margin:0 0 6px}
+.bar{max-width:360px;height:14px;margin:18px auto 0;background:#dfe7f3;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--lb));border-radius:9px}
+
+/* result card (as the campaign's printed card) */
+.card{background:#fff;border-radius:28px;box-shadow:0 18px 50px rgba(11,31,74,.16);overflow:hidden;position:relative}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:28px 30px 34px;align-items:center;position:relative}
+.kick{display:inline-block;background:#c8d7ee;color:var(--navy);font:600 clamp(16px,2.4vw,21px)/1.15 Fredoka;padding:12px 26px;border-radius:999px;text-align:center;position:relative}
+.hi{font:700 clamp(40px,7vw,66px)/1 Fredoka;color:var(--blue);margin:22px 0 10px;position:relative;display:inline-block}
+.hi::before,.kick::before,.kick::after{content:"";position:absolute;width:22px;height:22px;background:conic-gradient(from 0deg,var(--yel) 0 8%,transparent 8% 25%,var(--yel) 25% 33%,transparent 33% 50%,var(--yel) 50% 58%,transparent 58% 75%,var(--yel) 75% 83%,transparent 83%);border-radius:50%}
+.hi::before{left:-30px;top:4px}.kick::before{left:-26px;top:-6px}.kick::after{right:-26px;bottom:-6px}
+.lead{font-weight:700;margin:0;max-width:24em;font-size:16px}
+.who{position:relative;display:grid;place-items:center;min-height:300px}
+.who img{width:min(330px,90%);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both,bob 2.6s ease-in-out .6s infinite}
+.cloud{position:absolute;right:0;top:12%;background:var(--sky);border-radius:60px;padding:22px 30px;font:400 clamp(30px,5vw,48px)/1 "Lilita One";letter-spacing:1px;color:#fff;-webkit-text-stroke:3px var(--c);paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(11,31,74,.06));animation:pop .6s .25s cubic-bezier(.2,1.4,.4,1) both}
+.cloud::before,.cloud::after{content:"";position:absolute;background:var(--sky);border-radius:50%}
+.cloud::before{width:26px;height:26px;left:-14px;bottom:-14px}.cloud::after{width:14px;height:14px;left:-34px;bottom:-30px}
+.wavy{height:26px;background:radial-gradient(circle at 13px -6px,transparent 15px,#fff 16px) 0 0/26px 26px repeat-x;margin-top:-26px;position:relative}
+.bot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);background:linear-gradient(180deg,#f2f6fc,#fff 60%)}
+.bot section{padding:26px 30px 30px}
+.bot section+section{border-left:3px dashed #c8d7ee}
+.lbl{display:inline-block;background:#d8e3f3;color:var(--navy);font:700 18px/1 Fredoka;padding:9px 18px;border-radius:999px;margin-bottom:18px}
+.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+.prof div{display:flex;gap:10px;align-items:center}
+.prof svg{width:44px;height:44px;flex:none}
+.prof span{display:block;background:#d8e3f3;font:600 13px/1.25 Fredoka;color:var(--navy);padding:6px 10px;border-radius:10px;text-transform:uppercase}
+.prof span b{display:block;font-weight:600;color:#4a5a86}
+.match{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:start}
+.match img{width:120px;mix-blend-mode:multiply;animation:pop .6s .4s both}
+.pname{font:400 22px/1.2 "Lilita One";color:var(--navy);margin:0 0 14px;letter-spacing:.3px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ticks li{display:flex;gap:10px;align-items:flex-start;font:600 14px/1.3 Fredoka;text-transform:uppercase;color:var(--navy)}
+.ticks li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px}
+.says{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;max-width:760px;margin:28px auto 0;padding:0 8px}
+.says img{width:clamp(110px,18vw,170px);animation:bob 2.4s ease-in-out infinite}
+.bubble{background:var(--sky);border-radius:44px;padding:22px 30px;position:relative}
+.bubble::before{content:"";position:absolute;left:-18px;top:46%;border:14px solid transparent;border-right:22px solid var(--sky);border-left:0}
+.bubble h3{display:inline-block;margin:-46px 0 6px -10px;background:var(--yel);color:var(--navy);font-size:24px;padding:6px 18px;border-radius:999px;transform:rotate(-4deg)}
+.bubble p{margin:0;font:italic 700 clamp(18px,2.4vw,23px)/1.35 Nunito;color:var(--navy)}
+.acts{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px}
+.ghost{background:#fff;color:var(--blue);border:3px solid var(--blue);font-weight:700;font-size:18px;padding:12px 26px;border-radius:999px;min-height:52px}
+.ghost:hover{background:var(--sky)}
+.toast{text-align:center;font-weight:700;color:var(--blue);min-height:1.5em;margin-top:8px}
+.cv{position:absolute;top:14px;right:16px}
+footer{text-align:center;font-size:13px;color:#6a7698;margin-top:30px}
+
+@media(max-width:760px){
+ .hero{grid-template-columns:minmax(0,1fr);text-align:center}.hero .bestie{max-width:260px;order:-1}.hero p{margin-inline:auto}
+ .top{grid-template-columns:minmax(0,1fr);padding:24px 20px 30px;text-align:center}.who{min-height:0;padding-top:70px}.cloud{top:0;left:0;right:0;margin:auto;width:fit-content;padding:14px 26px}.cloud::before,.cloud::after{display:none}
+ .prof{grid-template-columns:minmax(0,1fr)}
+ .bot{grid-template-columns:minmax(0,1fr)}.bot section+section{border-left:0;border-top:3px dashed #c8d7ee}.bot section{padding:22px 20px}
+ .says{grid-template-columns:minmax(0,1fr);text-align:center}.says img{margin:0 auto}.bubble::before{display:none}.bubble h3{margin:-40px 0 6px}
+ .match{grid-template-columns:90px minmax(0,1fr)}.match img{width:90px}
+}
+</style>
+</head>
+<body>
+<svg class="waves" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M760 0 C860 60 920 20 1000 90 S1120 120 1200 60 V0Z" fill="#dd201c"/>
+  <path d="M840 0 C930 70 990 40 1060 110 S1150 150 1200 120 V0Z" fill="#95afd3"/>
+  <path d="M960 0 C1020 50 1070 50 1120 100 S1180 130 1200 130 V0Z" fill="#0453a6"/>
+  <path d="M0 640 C90 600 150 700 260 680 S400 760 460 800 H0Z" fill="#dd201c"/>
+  <path d="M0 690 C80 660 140 740 230 730 S340 780 380 800 H0Z" fill="#95afd3"/>
+  <path d="M0 740 C60 720 110 780 170 780 S250 800 270 800 H0Z" fill="#0453a6"/>
+</svg>
+<main>
+  <header><img src="img/campaign-logo.png" alt="Bestie on Duty. Every Routine Needs a Bestie"></header>
+
+  <div class="view on" id="v-start">
+    <div class="hero">
+      <div>
+        <h1>Which bestie is on duty for you?</h1>
+        <p>Three quick taps about your skin and your day. We'll match you with one of six sunscreen besties from Aiken Sunscreen.</p>
+        <button class="go" id="start">Find my bestie</button>
+      </div>
+      <img class="bestie" src="img/bestie_aiken.png" alt="Bestie, the Aiken sun mascot">
+    </div>
+    <div class="cast" id="cast"></div>
+  </div>
+
+  <div class="view" id="v-quiz">
+    <div class="phone">
+      <span class="tag">Bestie Match</span>
+      <div class="prog" id="prog"><i></i><i></i><i></i></div>
+      <div class="qn" id="qn"></div>
+      <h2 class="q" id="q"></h2>
+      <div class="opts" id="opts"></div>
+      <button class="back" id="back">← Back</button>
+    </div>
+  </div>
+
+  <div class="view" id="v-ana">
+    <div class="ana">
+      <div class="ring"><img src="img/bestie_aiken.png" alt=""></div>
+      <h2 id="anaT">Analysing your skin…</h2>
+      <div id="anaS">Reading your skin type</div>
+      <div class="bar"><i id="anaB"></i></div>
+    </div>
+  </div>
+
+  <div class="view" id="v-res">
+    <div class="card" id="card"></div>
+    <div class="says">
+      <img src="img/bestie_aiken.png" alt="Bestie">
+      <div class="bubble"><h3>Bestie Says:</h3><p>“Keep it simple, keep it protected! Your everyday sun bestie has got you!”</p></div>
+    </div>
+    <div class="acts">
+      <button class="go" id="again">Retake the quiz</button>
+      <button class="ghost" id="copy">Copy my result</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <footer>Bestie on Duty · AIKEN Sunscreen</footer>
+</main>
+<script>
+{
+const B = {
+  chill: { name: 'CHILL', c: '#e9a800', prod: 'Aiken 5X Ceramide Bright SPF50+ PA++++ Ultra Light & Tone-Up Sunscreen',
+    prof: ['Combination', 'Oiliness', 'Needs boost', 'Tone up effect'], ticks: ['Lightweight & non-sticky', 'Correct skin dullness with tone up effect', 'No white cast'] },
+  bubbly: { name: 'BUBBLY', c: '#e2448c', prod: 'Aiken 5X Ceramide Bright SPF50+ PA++++ Pink Glow & Tone-Up Sunscreen',
+    prof: ['Combination', 'Oiliness', 'Needs boost', 'Correct skin dullness with pink pigments'], ticks: ['Lightweight & non-greasy', 'Correct skin dullness with natural pink pigments', 'Tone up make up layering'] },
+  twist: { name: 'TWIST', c: '#8a5cd0', prod: 'Aiken 5X Ceramide Bright SPF50+ PA++++ Purple Correcting & Tone-Up Sunscreen',
+    prof: ['Combination', 'Oiliness', 'Needs boost', 'Purple tint correct'], ticks: ['Lightweight & non-sticky', 'Correct yellow undertone with purple tint', 'Flawless makeup finish'] },
+  chic: { name: 'CHIC', c: '#e87412', prod: 'Aiken 5X Ceramide Bright SPF50+ PA++++ Beige Tinted & Tone-Up Sunscreen',
+    prof: ['Combination', 'Oiliness', 'Needs boost', 'Natural beige tone up'], ticks: ['Lightweight & natural coverage', 'Conceal imperfections with natural beige pigments', 'Long lasting tone up effect'] },
+  slay: { name: 'SLAY', c: '#3d8fd6', prod: 'Aiken Hydra Plus SPF50+ PA++++ Glowing & Primer Sunscreen',
+    prof: ['Dry skin', 'Dehydrated skin', 'Needs boost', 'Prevents premature aging'], ticks: ['Lightweight & non-greasy', 'Prevents premature aging and maintain skin health', 'Act as makeup primer'] },
+  buddy: { name: 'BUDDY', c: '#1d4fb0', prod: 'Aiken Hydra Plus SPF50+ PA++++ Tone-Up & Blurring Sunscreen',
+    prof: ['Dry skin', 'Dehydrated skin', 'Needs boost', 'Moisturise skin'], ticks: ['Lightweight & non-greasy', 'Water resistant formula', 'Effectively moisturise skin'] },
+};
+const ORDER = ['chill', 'bubbly', 'twist', 'chic', 'buddy', 'slay'];
+const QS = [
+  { q: 'How does your skin feel by noon?', o: [['oily', 'Shiny / oily'], ['ok', 'Comfortable'], ['dry', 'Tight / dry']] },
+  { q: 'Your goal?', o: [['glow', 'Light everyday glow'], ['dull', 'Brighten dull skin'], ['yellow', 'Fix yellow undertone'], ['cover', 'Natural coverage'], ['hydra', 'Plump hydration']] },
+  { q: 'Makeup today?', o: [['yes', 'Yes'], ['no', 'No']] },
+];
+// Skin type picks the family (as on the printed cards: oily/combination → the four tone-up besties, dry → the two Hydra Plus);
+// the goal picks the bestie inside it; makeup sends the dry and hydration answers to Slay, the primer.
+function match([skin, goal, makeup]) {
+  if (skin === 'dry' || goal === 'hydra') return makeup === 'yes' ? 'slay' : 'buddy';
+  return { glow: 'chill', dull: 'bubbly', yellow: 'twist', cover: 'chic' }[goal];
+}
+console.assert(match(['oily', 'yellow', 'no']) === 'twist' && match(['dry', 'glow', 'yes']) === 'slay' && match(['ok', 'hydra', 'no']) === 'buddy' && match(['ok', 'cover', 'yes']) === 'chic', 'match()');
+
+const $ = id => document.getElementById(id);
+let S = { view: 'start', step: 0, ans: [] };
+const show = v => { S.view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'v-' + v)); scrollTo({ top: 0, behavior: 'smooth' }); };
+$('cast').innerHTML = ORDER.map((k, i) => `<img src="img/${k}.png" alt="${B[k].name}" style="animation-delay:${i * .2}s">`).join('');
+
+function ask() {
+  const Q = QS[S.step];
+  $('qn').textContent = `Question ${S.step + 1} of 3`; $('q').textContent = Q.q;
+  [...$('prog').children].forEach((e, i) => e.classList.toggle('on', i <= S.step));
+  $('opts').innerHTML = Q.o.map(([v, l], i) => `<button class="opt${S.ans[S.step] === v ? ' sel' : ''}" data-v="${v}"><b>${'ABCDE'[i]}</b>${l}</button>`).join('');
+  $('back').style.visibility = S.step ? 'visible' : 'hidden';
+}
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  S.ans[S.step] = b.dataset.v; b.classList.add('sel');
+  setTimeout(() => { if (S.step < 2) { S.step++; ask(); } else analyse(); }, 320);
+});
+$('back').addEventListener('click', () => { if (S.step) { S.step--; ask(); } });
+$('start').addEventListener('click', () => { S.step = 0; S.ans = []; ask(); show('quiz'); });
+$('again').addEventListener('click', () => { S = { view: 'start', step: 0, ans: [] }; show('start'); });
+
+function analyse() {
+  show('ana'); const steps = ['Reading your skin type', 'Matching your goal', 'Finding your bestie on duty'];
+  let t0 = performance.now();
+  const tick = now => { const u = Math.min(1, (now - t0) / 2200); $('anaB').style.width = u * 100 + '%'; $('anaS').textContent = steps[Math.min(2, Math.floor(u * 3))];
+    if (u < 1) requestAnimationFrame(tick); else result(); };
+  requestAnimationFrame(tick);
+}
+const ICON = {
+  drop: c => `<svg viewBox="0 0 48 48"><path d="M24 4C24 4 9 22 9 31a15 15 0 0 0 30 0C39 22 24 4 24 4z" fill="${c}"/><ellipse cx="18" cy="30" rx="3.5" ry="6" fill="#fff" opacity=".6"/></svg>`,
+  sun: `<svg viewBox="0 0 48 48"><g stroke="#f5b400" stroke-width="4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="24" y1="3" x2="24" y2="9" transform="rotate(${a} 24 24)"/>`).join('')}</g><circle cx="24" cy="24" r="11" fill="#fbd935"/></svg>`,
+  spark: `<svg viewBox="0 0 48 48"><path d="M20 6l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" fill="#fbd935"/><path d="M37 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#f5b400"/></svg>`,
+};
+function result() {
+  const k = match(S.ans), d = B[k]; S.k = k;
+  const P = [['Skin type', d.prof[0], ICON.drop('#3fa3e8')], ['Main concern', d.prof[1], ICON.sun], ['Hydration', d.prof[2], ICON.drop('#ee6fb0')], ['Sunscreen need', d.prof[3], ICON.spark]];
+  $('card').innerHTML = `
+    <div class="top">
+      <div>
+        <span class="kick">Your Personalised<br>Skin Analysis Result</span><br>
+        <div class="hi">HI, BESTIE!</div>
+        <p class="lead">Your Skin Analysis is Complete! Here's Your Skin Profile and Sunscreen Bestie Match</p>
+      </div>
+      <div class="who" style="--c:${d.c}"><img src="img/${k}.png" alt="${d.name}"><div class="cloud">${d.name}</div></div>
+    </div>
+    <div class="wavy"></div>
+    <div class="bot">
+      <section><span class="lbl">YOUR SKIN PROFILE</span>
+        <div class="prof">${P.map(([l, v, ic]) => `<div>${ic}<span><b>${l}</b>${v}</span></div>`).join('')}</div></section>
+      <section><span class="lbl">YOUR AIKEN MATCH</span>
+        <div class="match"><img src="img/tube-${k}.jpg" alt="${d.prod}"><div><p class="pname">${d.prod}</p><ul class="ticks">${d.ticks.map(t => `<li>${t}</li>`).join('')}</ul></div></div></section>
+    </div>`;
+  show('res');
+}
+$('copy').addEventListener('click', async () => {
+  const d = B[S.k]; const txt = `My bestie on duty is ${d.name}! ${d.prod}. Find yours: Bestie on Duty by AIKEN Sunscreen.`;
+  try { await navigator.clipboard.writeText(txt); $('toast').textContent = 'Copied. Paste it into your story or chat.'; } catch { $('toast').textContent = txt; }
+});
+
+const hot = window.claude?.hot;
+hot?.snapshot(() => S);
+const boot = d => { if (d && d.view) { S = d; if (S.view === 'quiz') { ask(); show('quiz'); } else if (S.view === 'res' && S.ans.length === 3) result(); else if (S.view === 'ana') analyse(); } };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
