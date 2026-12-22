@@ -50,6 +50,7 @@ header img{width:min(440px,80vw)}
 @media(hover:hover){.opt:hover{background:var(--sky)}}
 .opt.sel{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.03)}
 .opt b{font:inherit;width:30px;height:30px;flex:none;border-radius:50%;background:var(--yel);color:var(--navy);display:grid;place-items:center;font-size:15px}
+.qart{display:none}
 .back{background:none;color:#56628a;font-weight:600;margin-top:16px;padding:10px 4px;min-height:44px}
 
 /* analysing */
@@ -115,8 +116,15 @@ footer{text-align:center;font-size:13px;color:#6a7698;margin-top:30px}
  .go{width:100%;min-height:60px;font-size:22px}
  .cast{flex-wrap:nowrap;gap:2px;margin-top:18px}.cast img{width:16%}
  /* quiz: full-width card, no phone-inside-a-phone frame */
- .phone{border:0;border-radius:28px;padding:20px 16px 18px;box-shadow:0 8px 24px rgba(11,31,74,.10);margin-top:0}.phone::before{display:none}
- .q{font-size:27px;margin-bottom:16px}.opt{min-height:62px;font-size:18px}
+ main{min-height:100dvh;display:flex;flex-direction:column}
+ .view.on{flex:1;display:flex;flex-direction:column}
+ #v-start .hero{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+ #v-start .hero .bestie{max-width:min(250px,60vw)}
+ .phone{flex:1;width:100%;display:flex;flex-direction:column;border:0;border-radius:28px;padding:20px 16px 18px;box-shadow:0 8px 24px rgba(11,31,74,.10);margin-top:0}.phone::before{display:none}
+ .q{font-size:27px;margin-bottom:8px}
+ .phone .tag{align-self:flex-start}
+ .qart{display:block;flex:1 1 0;min-height:0;max-height:210px;width:100%;object-fit:contain;margin:4px 0 14px;animation:bob 2.4s ease-in-out infinite}
+ .opts{margin-top:auto}.opt{min-height:62px;font-size:18px}
  .ana{padding:20px 0}
  /* result: who you are, then what to buy, then why */
  .card{border-radius:24px}
@@ -133,7 +141,11 @@ footer{text-align:center;font-size:13px;color:#6a7698;margin-top:30px}
  .says{grid-template-columns:72px minmax(0,1fr);gap:10px;margin-top:20px;padding:0}.says img{width:72px}
  .bubble{padding:16px 18px;border-radius:26px}.bubble::before{display:none}.bubble h3{font-size:18px;margin:-30px 0 4px -6px}.bubble p{font-size:16px}
  .acts{flex-direction:column;gap:10px;margin-top:22px}.acts button{width:100%;min-height:58px}
- footer{margin-top:20px}
+ footer{display:none}
+}
+@media(max-width:760px) and (max-height:700px){
+ .opt{min-height:52px;font-size:16px;padding:8px 16px}.opts{gap:8px}.q{font-size:23px}.back{margin-top:6px}
+ #v-start .hero .bestie{max-width:150px}.hero h1{font-size:28px}
 }
 </style>
 </head>
@@ -167,6 +179,7 @@ footer{text-align:center;font-size:13px;color:#6a7698;margin-top:30px}
       <div class="prog" id="prog"><i></i><i></i><i></i></div>
       <div class="qn" id="qn"></div>
       <h2 class="q" id="q"></h2>
+      <img class="qart" id="qart" alt="">
       <div class="opts" id="opts"></div>
       <button class="back" id="back">← Back</button>
     </div>
@@ -233,10 +246,10 @@ $('cast').innerHTML = ORDER.map((k, i) => `<img src="img/${k}.png" alt="${B[k].n
 
 function ask() {
   const Q = QS[S.step];
-  $('qn').textContent = `Question ${S.step + 1} of 3`; $('q').textContent = Q.q;
+  $('qn').textContent = `Question ${S.step + 1} of 3`; $('q').textContent = Q.q; $('qart').src = `img/${['bestie_aiken', 'bubbly', 'chic'][S.step]}.png`;
   [...$('prog').children].forEach((e, i) => e.classList.toggle('on', i <= S.step));
   $('opts').innerHTML = Q.o.map(([v, l], i) => `<button class="opt${S.ans[S.step] === v ? ' sel' : ''}" data-v="${v}"><b>${'ABCDE'[i]}</b>${l}</button>`).join('');
-  $('back').style.visibility = S.step ? 'visible' : 'hidden';
+  $('back').hidden = !S.step;
 }
 $('opts').addEventListener('click', e => {
   const b = e.target.closest('.opt'); if (!b) return;
