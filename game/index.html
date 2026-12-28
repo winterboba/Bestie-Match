@@ -327,7 +327,7 @@ function draw() {
   const cx = vx * C + C / 2, cy = Y(vr) + C / 2;
   if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) {
     g.fillStyle = '#00000033'; g.beginPath(); g.ellipse(cx, cy + C * .34, C * .32, C * .12, 0, 0, 7); g.fill();
-    g.save(); g.translate(cx, cy - hop); g.scale(S.face * (1 + (t < 1 ? .08 : 0)), t < 1 ? .92 : 1);
+    g.save(); g.translate(cx, cy - hop); g.scale(t < 1 ? 1.08 : 1, t < 1 ? .92 : 1); // never mirrored: the Aiken logo must read correctly
     if (IMG.bestie_aiken.complete) g.drawImage(IMG.bestie_aiken, -C * .8, -C * 1.05, C * 1.6, C * 1.42);
     g.restore();
   }
