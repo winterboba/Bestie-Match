@@ -72,6 +72,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 .lb li.me{border-color:var(--org);background:#fff3c4}
 .lb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb .r{font:700 20px Fredoka;text-align:center;color:var(--blue)}
+.lb li.dnf .r{font-size:13px;color:#8a93ad}.lb li.dnf .t{color:#8a93ad;font-size:16px}
 .lb .t{font:700 18px Fredoka;color:var(--red)}
 .note{font-size:13px;color:#5a6688;margin-top:10px}
 .tray{display:flex;justify-content:center;gap:2px;margin:8px 0}.tray img{width:15%;max-width:52px}
@@ -425,6 +426,8 @@ function gameOver() {
   $('overT').textContent = { car: 'BEEP BEEP!', sea: 'SPLASH!', sun: 'TOO HOT!' }[S.dead.kind];
   $('overS').textContent = { car: 'A car got Bestie. Watch the traffic!', sea: 'Bestie can\'t swim. Stay on the surfboards!', sun: 'The sun caught up. Keep hopping!' }[S.dead.kind];
   tray($('overTray'), S.got);
+  const run = { got: S.got.size, ms: Math.round(S.time * 1000) }, prev = store.get('dnf');
+  if (!store.get('best') && (!prev || rank(run, prev) < 0)) { store.set('dnf', run); submit(run.ms, run.got); }
   $('overN').textContent = `${S.got.size} of 6 besties in ${fmt(S.time)}`;
   show('mOver');
 }
@@ -447,22 +450,25 @@ function confetti() {
 
 /* ================= leaderboard ================= */
 const FS = FIREBASE.apiKey && FIREBASE.projectId ? `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents` : null;
-function bestPer(rows) { const seen = new Set(); return rows.sort((a, b) => a.ms - b.ms).filter(x => !seen.has(x.pid) && seen.add(x.pid)); }
+const rank = (a, b) => (b.got === 6) - (a.got === 6) || b.got - a.got || a.ms - b.ms;
+function bestPer(rows) { const seen = new Set(); return rows.map(x => ({ ...x, got: x.got ?? 6 })).sort(rank).filter(x => !seen.has(x.pid) && seen.add(x.pid)); }
+console.assert(bestPer([{ pid: 'a', ms: 9e4, got: 3 }, { pid: 'b', ms: 5e4, got: 5 }, { pid: 'a', ms: 7e4 }, { pid: 'c', ms: 2e4, got: 5 }]).map(x => x.pid).join() === 'a,c,b', 'leaderboard order');
 async function topScores() {
   if (!FS) return bestPer(store.get('scores', []));
   const res = await fetch(`${FS}:runQuery?key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 'ms' }, direction: 'ASCENDING' }], limit: 5000 } }) });
   if (!res.ok) throw new Error(res.status);
-  return bestPer((await res.json()).filter(x => x.document).map(({ document: { fields: f } }) => ({ name: f.name.stringValue, ms: +f.ms.integerValue, pid: f.pid.stringValue })));
+  return bestPer((await res.json()).filter(x => x.document).map(({ document: { fields: f } }) => ({ name: f.name.stringValue, ms: +f.ms.integerValue, pid: f.pid.stringValue, got: f.got ? +f.got.integerValue : 6 })));
 }
-async function submit(ms) {
-  const row = { name: store.get('name', 'Bestie'), ms, pid };
+async function submit(ms, got = 6) {
+  const row = { name: store.get('name', 'Bestie'), ms, pid, got };
   try {
     if (FS) {
       const res = await fetch(`${FS}/scores?key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fields: { name: { stringValue: row.name }, ms: { integerValue: String(ms) }, pid: { stringValue: pid } } }) });
+        body: JSON.stringify({ fields: { name: { stringValue: row.name }, ms: { integerValue: String(ms) }, pid: { stringValue: pid }, ...(got < 6 && { got: { integerValue: String(got) } }) } }) });
       if (!res.ok) throw new Error(res.status);
-    } else store.set('scores', [...store.get('scores', []), row].sort((a, b) => a.ms - b.ms).slice(0, 100));
+    } else store.set('scores', [...store.get('scores', []), row].sort(rank).slice(0, 200));
+    if (got < 6) return '';
     const list = await topScores(), i = list.findIndex(x => x.pid === pid);
     if (i < 0) return 'Saved! Check the leaderboard.';
     return list[i].ms === ms ? `🏆 You're #${i + 1} on the leaderboard!` : `Your best is still #${i + 1} (${fmt(list[i].ms / 1000)})`;
@@ -473,16 +479,17 @@ async function openBoard() {
   $('lbNote').textContent = FS ? '' : 'Showing scores on this phone only.';
   try {
     const list = await topScores(); ol.textContent = '';
-    if (!list.length) { const li = document.createElement('li'); li.innerHTML = '<span></span><span class="n">No winners yet. Be the first!</span>'; ol.append(li); }
+    if (!list.length) { const li = document.createElement('li'); li.innerHTML = '<span></span><span class="n">No players yet. Be the first!</span>'; ol.append(li); }
     list.forEach((x, i) => {
       const li = document.createElement('li'); if (x.pid === pid) li.className = 'me';
-      const a = document.createElement('span'); a.className = 'r'; a.textContent = ['🥇', '🥈', '🥉'][i] || i + 1;
+      const a = document.createElement('span'); a.className = 'r'; a.textContent = x.got < 6 ? 'DNF' : ['🥇', '🥈', '🥉'][i] || i + 1; if (x.got < 6) li.classList.add('dnf');
       const n = document.createElement('span'); n.className = 'n'; n.textContent = x.name;   // names come from other players: text only
-      const t = document.createElement('span'); t.className = 't'; t.textContent = fmt(x.ms / 1000);
+      const t = document.createElement('span'); t.className = 't'; t.textContent = x.got < 6 ? `${x.got}/6 🌼` : fmt(x.ms / 1000);
       li.append(a, n, t); ol.append(li);
     });
     const mine = list.findIndex(x => x.pid === pid);
-    if (list.length) $('lbNote').textContent = (mine >= 0 ? `You're #${mine + 1} of ` : '') + `${list.length} player${list.length > 1 ? 's' : ''}` + (list.length > 6 ? ' · scroll to see everyone' : '') + (FS ? '' : ' · this phone only');
+    const fin = list.filter(x => x.got === 6).length;
+    if (list.length) $('lbNote').textContent = (mine < 0 ? '' : list[mine].got < 6 ? 'You: DNF · ' : `You're #${mine + 1} · `) + `${fin} finished · ${list.length - fin} DNF` + (list.length > 6 ? ' · scroll to see everyone' : '') + (FS ? '' : ' · this phone only');
   } catch { ol.innerHTML = '<li><span></span><span class="n">Couldn\'t load the leaderboard. Check your connection.</span></li>'; }
 }
 
