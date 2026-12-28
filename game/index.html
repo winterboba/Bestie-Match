@@ -67,7 +67,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 .how{display:grid;gap:10px;text-align:left;margin:10px 0 4px}
 .how div{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:8px 12px;border:3px solid #dfe7f3}
 .how b{font-size:30px;flex:none;width:36px;text-align:center}
-.lb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;text-align:left}
+.lb{list-style:none;margin:8px 0 0;padding:2px 4px 2px 0;display:grid;gap:6px;text-align:left;position:relative;max-height:min(330px,46vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .lb li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;background:#fff;border:3px solid #dfe7f3;border-radius:14px;padding:6px 10px;font-size:17px}
 .lb li.me{border-color:var(--org);background:#fff3c4}
 .lb .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -447,11 +447,11 @@ function confetti() {
 
 /* ================= leaderboard ================= */
 const FS = FIREBASE.apiKey && FIREBASE.projectId ? `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents` : null;
-function bestPer(rows) { const seen = new Set(); return rows.sort((a, b) => a.ms - b.ms).filter(x => !seen.has(x.pid) && seen.add(x.pid)).slice(0, 10); }
+function bestPer(rows) { const seen = new Set(); return rows.sort((a, b) => a.ms - b.ms).filter(x => !seen.has(x.pid) && seen.add(x.pid)); }
 async function topScores() {
   if (!FS) return bestPer(store.get('scores', []));
   const res = await fetch(`${FS}:runQuery?key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 'ms' }, direction: 'ASCENDING' }], limit: 200 } }) });
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 'ms' }, direction: 'ASCENDING' }], limit: 5000 } }) });
   if (!res.ok) throw new Error(res.status);
   return bestPer((await res.json()).filter(x => x.document).map(({ document: { fields: f } }) => ({ name: f.name.stringValue, ms: +f.ms.integerValue, pid: f.pid.stringValue })));
 }
@@ -464,7 +464,7 @@ async function submit(ms) {
       if (!res.ok) throw new Error(res.status);
     } else store.set('scores', [...store.get('scores', []), row].sort((a, b) => a.ms - b.ms).slice(0, 100));
     const list = await topScores(), i = list.findIndex(x => x.pid === pid);
-    if (i < 0) return 'Not in the top 10 yet. Go again!';
+    if (i < 0) return 'Saved! Check the leaderboard.';
     return list[i].ms === ms ? `🏆 You're #${i + 1} on the leaderboard!` : `Your best is still #${i + 1} (${fmt(list[i].ms / 1000)})`;
   } catch { return 'Couldn\'t save online. Your win still counts!'; }
 }
@@ -481,6 +481,8 @@ async function openBoard() {
       const t = document.createElement('span'); t.className = 't'; t.textContent = fmt(x.ms / 1000);
       li.append(a, n, t); ol.append(li);
     });
+    const mine = list.findIndex(x => x.pid === pid);
+    if (list.length) $('lbNote').textContent = (mine >= 0 ? `You're #${mine + 1} of ` : '') + `${list.length} player${list.length > 1 ? 's' : ''}` + (list.length > 6 ? ' · scroll to see everyone' : '') + (FS ? '' : ' · this phone only');
   } catch { ol.innerHTML = '<li><span></span><span class="n">Couldn\'t load the leaderboard. Check your connection.</span></li>'; }
 }
 
