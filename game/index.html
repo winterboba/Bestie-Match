@@ -210,7 +210,7 @@ const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd
 let lanes, plan, placed;
 function newWorld() { lanes = []; plan = { type: 'sand', left: 0 }; placed = 0; }
 function makeLane(r, type) {
-  const diff = 1 + Math.min(r, 80) / 110;   // traffic gets about 70% faster by the last bestie
+  const diff = 1 + Math.min(r, 80) / 95;    // traffic gets about 75% faster by the last bestie
   const L = { type, items: [], block: new Map(), dir: Math.random() < .5 ? 1 : -1, star: null, seed: Math.random() * 99 };
   const span = COLS + 6;
   if (type === 'road') {
@@ -501,11 +501,13 @@ function update(dt) {
   S.time += dt; $('timer').textContent = fmt(S.time);
   if (S.t < 1) { S.t = Math.min(1, S.t + dt / .12); if (S.t === 1) { S.tilt = 0; if (S.queue) { const q = S.queue; S.queue = null; move(...q); } } }
   const L = lane(S.r), vr = S.fr + (S.r - S.fr) * S.t, vx = S.fx + (S.x - S.fx) * S.t;
+  S.ride = null;
   if (S.t === 1) {
     if (L.type === 'sea') {
       const b = L.items.find(it => S.x + .5 > it.x + .05 && S.x + .5 < it.x + it.len - .05);
       if (!b) return die('sea');
-      S.x += L.dir * L.speed * dt; S.fx = S.x;
+      const seat = b.x + Math.min(b.len - 1, Math.max(0, Math.round(S.x - b.x)));
+      S.x += L.dir * L.speed * dt; S.x += (seat - S.x) * Math.min(1, dt * 20); S.fx = S.x; S.ride = b;
       if (S.x < -.45 || S.x > COLS - .55) return die('sea');
     }
     if (L.star && L.star.c === Math.round(S.x) && !S.got.has(L.star.k)) {
@@ -520,7 +522,7 @@ function update(dt) {
   // camera follows Bestie; once moving, the sun pushes it up and catches anyone who falls behind
   const follow = vr - 3.6;
   if (follow > S.cam) S.cam += (follow - S.cam) * Math.min(1, dt * 6);
-  if (S.sun) S.cam += (.28 + Math.min(S.r, 80) * .003) * dt;
+  if (S.sun) S.cam += (.42 + Math.min(S.r, 80) * .0045) * dt;
   if (vr < S.cam - .15) die('sun');
 }
 
@@ -550,7 +552,10 @@ function floor(r, L, now) {
       g.drawImage(foam, -((now * 2 * C * .3) % fp), y + C * .8, W + fp, C * .2); }
     for (const it of L.items) {
       const s = sprite(`b${it.len}${it.col}`, it.len * C, C, (c, w, h) => paintBoard(c, w, h, it.col));
-      g.drawImage(s, it.x * C, y + Math.sin(now * 3 + it.x) * C * .03, it.len * C, C);
+      const on = S.ride === it && !S.dead, by = y + (on ? C * .08 : Math.sin(now * 3 + it.x) * C * .03);
+      if (on) { const rx = (S.x + .5) * C, k = (now * 1.4) % 1;
+        g.fillStyle = `rgba(255,255,255,${.5 * (1 - k)})`; g.beginPath(); g.ellipse(rx, y + C * .55, C * (.6 + k * .9), C * (.25 + k * .3), 0, 0, 7); g.fill(); }
+      g.drawImage(s, it.x * C, by, it.len * C, C);
     }
   }
 }
@@ -571,7 +576,7 @@ function objects(r, L, now) {
 function bestie(now) {
   if (mode === 'menu') return;
   const d = S.dead, t = S.t, vr = S.fr + (S.r - S.fr) * t, vx = S.fx + (S.x - S.fx) * t;
-  const hop = Math.sin(t * Math.PI) * C * .45, cx = vx * C + C / 2, base = Y(vr) + C * .88;
+  const hop = Math.sin(t * Math.PI) * C * .45, cx = vx * C + C / 2, base = Y(vr) + C * (S.ride ? .66 : .74);   // feet on the middle of the board when riding
   let sx = 1, sy = 1, rot = S.tilt * Math.sin(t * Math.PI), dy = -hop, alpha = 1;
   if (t < 1) { sx = .9; sy = 1.12; } else { const idle = Math.sin(now * 6) * .03; sx = 1 + idle; sy = 1 - idle; }
   if (S.bump) rot = Math.sin(S.bump * 60) * .15;
@@ -581,7 +586,8 @@ function bestie(now) {
     else if (d.kind === 'sea') { dy = k * C * .45; alpha = 1 - k; }
     else { rot = k * 6; sx = sy = 1 - k * .3; }
   }
-  g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, base, C * .34 * (1 - hop / C * .5), C * .12, 0, 0, 7); g.fill();
+  if (S.ride && !d) { g.fillStyle = 'rgba(251,229,96,.9)'; g.beginPath(); g.ellipse(cx, base, C * .46, C * .2, 0, 0, 7); g.fill(); }
+  g.fillStyle = S.ride ? 'rgba(0,30,70,.4)' : 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, base, C * .34 * (1 - hop / C * .5), C * .12, 0, 0, 7); g.fill();
   g.save(); g.globalAlpha = alpha; g.translate(cx, base + dy); g.rotate(rot); g.scale(sx, sy);
   if (IMG.bestie_aiken.complete) g.drawImage(IMG.bestie_aiken, -C * .82, -C * 1.5, C * 1.64, C * 1.46);   // never mirrored, so the Aiken logo reads correctly
   g.restore(); g.globalAlpha = 1;
