@@ -26,7 +26,7 @@ canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-acti
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom));z-index:5}
 #menu{justify-content:space-between;background:linear-gradient(180deg,rgba(11,31,74,.88) 0%,rgba(11,31,74,.35) 38%,rgba(11,31,74,.1) 60%,rgba(11,31,74,.75) 100%)}
 .logo{width:min(220px,52vw);filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)}
-.title{text-align:center;line-height:.86;font-size:min(17vw,84px,11vh);transform:rotate(-4deg);animation:wob 3s ease-in-out infinite;margin-top:-.1em}
+.title{text-align:center;line-height:.86;font-size:min(16vw,80px,9.5vh);transform:rotate(-4deg);animation:wob 3s ease-in-out infinite;margin-top:.15em}
 .title span{display:block}.title span+span{color:#fff;font-size:.8em}
 @keyframes wob{50%{transform:rotate(-1deg) scale(1.03)}}
 .stage{position:relative;width:100%;flex:1;max-height:36vh;min-height:150px}
@@ -88,6 +88,10 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 .slots img{width:min(9vw,40px);height:min(9vw,40px);object-fit:contain;filter:grayscale(1) brightness(1.5);opacity:.3}
 .slots img.got{filter:none;opacity:1;animation:slot .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes slot{from{transform:scale(2.2) rotate(-20deg)}}
+.modes{display:flex;gap:6px;width:min(100%,380px);margin-bottom:14px;background:rgba(255,255,255,.95);border:4px solid var(--navy);border-radius:999px;padding:4px;box-shadow:0 5px 0 var(--navy)}
+.modes button{flex:1;min-height:44px;border-radius:999px;font:700 20px Fredoka;color:#7a86a6}
+.modes button[aria-checked=true]{color:#fff}#mEasy[aria-checked=true]{background:#2fbf71}#mHard[aria-checked=true]{background:var(--red)}
+.badge{align-self:center;font:700 14px Fredoka;color:#fff;padding:3px 10px;border-radius:999px;border:2px solid #fff;background:var(--red)}.badge.easy{background:#2fbf71}
 .pause{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.92);border:3px solid var(--navy);font-size:18px;display:grid;place-items:center}
 .count{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;font-size:min(40vw,190px)}
 .count span{animation:cnt .9s cubic-bezier(.2,1.5,.4,1) both}
@@ -101,7 +105,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 @keyframes fl{from{opacity:.7}}
 .conf{position:absolute;top:-24px;width:11px;height:17px;border-radius:3px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(112vh) rotate(800deg)}}
-@media(max-height:620px){.play{min-height:62px;font-size:32px}.ib{width:52px;height:52px;font-size:24px}.row{margin-top:10px}.who{font-size:14px}}
+@media(max-height:620px){.modes{margin-bottom:10px}.modes button{min-height:40px;font-size:17px}.play{min-height:62px;font-size:32px}.ib{width:52px;height:52px;font-size:24px}.row{margin-top:10px}.who{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -111,7 +115,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
   <div class="flash" id="flash"></div>
 
   <div class="hud" id="hud" hidden>
-    <div class="timer" id="timer">0:00.00</div>
+    <div class="timer" id="timer">0:00.00</div><div class="badge" id="badge"></div>
     <div class="slots" id="slots"></div>
   </div>
   <div class="count stroke" id="count"></div>
@@ -123,6 +127,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
     <div class="stage" id="stage"><img class="hero" src="img/bestie_aiken.png" alt="Bestie"></div>
     <div class="who" id="who" hidden>Player <b id="whoName"></b><button id="rename">Change</button></div>
     <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+      <div class="modes" role="radiogroup" aria-label="Mode"><button id="mEasy" role="radio">EASY</button><button id="mHard" role="radio">HARD 🏆</button></div>
       <button class="play" id="play">PLAY</button>
       <div class="row">
         <button class="ib" id="bLb" aria-label="Leaderboard">🏆</button>
@@ -149,7 +154,8 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
       <div><b>🚗</b>One hit and it's over: dodge every car!</div>
       <div><b>🏄</b>Ride the surfboards. Bestie can't swim!</div>
       <div><b>☀️</b>Keep moving. The sun is chasing you!</div>
-      <div><b>🏆</b>Fastest time tops the leaderboard. Finish to win a gift!</div>
+      <div><b>🟢</b>Easy mode: a little gentler, just for fun. Not on the leaderboard.</div>
+      <div><b>🔴</b>Hard mode: the real challenge. Fastest time tops the leaderboard!</div>
     </div>
     <button class="btn y" data-close>GOT IT</button>
   </div></div>
@@ -157,7 +163,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
   <div class="modal" id="mLb" hidden><div class="card">
     <button class="x" data-close aria-label="Close">✕</button>
     <h2 class="stroke">🏆 FASTEST</h2>
-    <p>Least time to collect all 6 besties</p>
+    <p>Hard mode · least time to collect all 6 besties</p>
     <ol class="lb" id="lbList"></ol>
     <div class="note" id="lbNote"></div>
     <button class="btn y" data-close>CLOSE</button>
@@ -186,10 +192,12 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 </div>
 <script>
 {
+function store0(k) { try { return JSON.parse(localStorage.getItem('bc_' + k)); } catch { return null; } }
 /* Shared online leaderboard: paste your Firebase web app's apiKey and projectId here.
    Left empty, the leaderboard keeps scores on this phone only. */
 const FIREBASE = { apiKey: 'AIzaSyAEekiAug290z9I3eovu4tfOkTIYA6VW7A', projectId: 'bestie-crossing' };
 
+let easy = store0('mode') === 'easy';   // Hard is the leaderboard mode and keeps its tuning
 const COLS = 9, KEYS = ['chill', 'bubbly', 'twist', 'chic', 'slay', 'buddy'];
 const NAMES = { chill: 'CHILL', bubbly: 'BUBBLY', twist: 'TWIST', chic: 'CHIC', slay: 'SLAY', buddy: 'BUDDY' };
 const GLOW = { chill: '#f5c400', bubbly: '#ee6fb0', twist: '#9a6ad8', chic: '#f08a2a', slay: '#58a8e8', buddy: '#1d4fb0' };
@@ -215,17 +223,17 @@ function makeLane(r, type) {
   const L = { type, items: [], block: new Map(), dir: Math.random() < .5 ? 1 : -1, star: null, seed: Math.random() * 99 };
   const span = COLS + 6;
   if (type === 'road') {
-    L.speed = rnd(1.0, 2.0) * diff;
-    const n = ri(1, r > 36 ? 3 : 2), kind = Math.random() < .18 ? 'bus' : Math.random() < .3 ? 'mini' : 'car';
+    L.speed = rnd(1.0, 2.0) * diff * (easy ? .85 : 1);
+    const n = easy ? ri(1, 2) : ri(1, r > 36 ? 3 : 2), kind = Math.random() < .18 ? 'bus' : Math.random() < .3 ? 'mini' : 'car';
     const len = { bus: 3, car: 2, mini: 1 }[kind];
     if (kind === 'mini') L.speed *= 1.25;
     for (let i = 0; i < n; i++) L.items.push({ x: -3 + i * span / n + rnd(0, 1.5), len, kind, col: kind === 'bus' ? '#ffd21f' : CARS[ri(0, CARS.length - 1)] });
   } else if (type === 'sea') {
-    L.speed = rnd(.7, 1.3) * diff;
-    const len = ri(2, 3), n = 4, col = ['#dd201c', '#0453a6', '#ff9a1f', '#2fbf71'][ri(0, 3)];
+    L.speed = rnd(.7, 1.3) * diff * (easy ? .85 : 1);
+    const len = easy ? 3 : ri(2, 3), n = 4, col = ['#dd201c', '#0453a6', '#ff9a1f', '#2fbf71'][ri(0, 3)];
     for (let i = 0; i < n; i++) L.items.push({ x: -3 + i * span / n, len, col });
   } else if (r > 3) {
-    const n = ri(0, r > 30 ? 3 : 2), kinds = ['umbrella', 'umbrella', 'palm', 'castle'];
+    const n = easy ? ri(0, r > 30 ? 2 : 1) : ri(0, r > 30 ? 3 : 2), kinds = ['umbrella', 'umbrella', 'palm', 'castle'];
     for (let i = 0; i < n; i++) L.block.set(ri(0, COLS - 1), kinds[ri(0, 3)]);
   }
   return L;
@@ -235,7 +243,7 @@ function nextType(r) {
   if (plan.left > 0) { plan.left--; return plan.type; }
   if (plan.type !== 'sand') { plan.type = 'sand'; plan.left = ri(0, 1); return 'sand'; }
   plan.type = Math.random() < .55 ? 'road' : 'sea';
-  plan.left = ri(1, Math.min(2 + Math.floor(r / 25), plan.type === 'road' ? 4 : 3)) - 1;
+  plan.left = ri(1, Math.min(2 + Math.floor(r / 25), plan.type === 'road' ? (easy ? 3 : 4) : (easy ? 2 : 3))) - 1;
   return plan.type;
 }
 function lane(r) {
@@ -427,7 +435,7 @@ function gameOver() {
   $('overS').textContent = { car: 'A car got Bestie. Watch the traffic!', sea: 'Bestie can\'t swim. Stay on the surfboards!', sun: 'The sun caught up. Keep hopping!' }[S.dead.kind];
   tray($('overTray'), S.got);
   const run = { got: S.got.size, ms: Math.round(S.time * 1000) }, prev = store.get('dnf');
-  if (!store.get('best') && (!prev || rank(run, prev) < 0)) { store.set('dnf', run); submit(run.ms, run.got); }
+  if (!easy && !store.get('best') && (!prev || rank(run, prev) < 0)) { store.set('dnf', run); submit(run.ms, run.got); }
   $('overN').textContent = `${S.got.size} of 6 besties in ${fmt(S.time)}`;
   show('mOver');
 }
@@ -436,9 +444,10 @@ async function win() {
   const ms = Math.round(S.time * 1000);
   tray($('winTray')); $('winTime').textContent = fmt(S.time);
   $('code').textContent = 'BOD-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-  $('when').textContent = 'Won at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by ' + store.get('name', '');
+  $('when').textContent = 'Won at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' by ' + store.get('name', '') + (easy ? ' · Easy mode' : ' · Hard mode');
   $('winRank').textContent = 'Saving your time…';
   confetti(); show('mWin');
+  if (easy) { $('winRank').textContent = 'Easy mode isn\'t on the leaderboard. Try Hard mode!'; return; }
   const pb = store.get('best'); if (!pb || ms < pb) store.set('best', ms);
   $('winRank').textContent = await submit(ms);
 }
@@ -531,7 +540,7 @@ function update(dt) {
   // camera follows Bestie; once moving, the sun pushes it up and catches anyone who falls behind
   const follow = vr - 3.6;
   if (follow > S.cam) S.cam += (follow - S.cam) * Math.min(1, dt * 6);
-  if (S.sun) S.cam += (.42 + Math.min(S.r, 80) * .0045) * dt;
+  if (S.sun) S.cam += (easy ? .33 + Math.min(S.r, 80) * .0035 : .42 + Math.min(S.r, 80) * .0045) * dt;
   if (vr < S.cam - .15) die('sun');
 }
 
@@ -671,6 +680,12 @@ $('nameForm').addEventListener('submit', e => {
   $('nameErr').textContent = ''; store.set('name', v); $('nameIn').blur(); toMenu(); start();
 });
 $('rename').onclick = () => { sfx.click(); show('mName'); $('nameIn').value = store.get('name', ''); };
+function setMode(e) { easy = e; store.set('mode', e ? 'easy' : 'hard');
+  $('mEasy').setAttribute('aria-checked', e); $('mHard').setAttribute('aria-checked', !e);
+  $('badge').textContent = e ? 'EASY' : 'HARD'; $('badge').classList.toggle('easy', e); }
+$('mEasy').onclick = () => { sfx.click(); setMode(true); reset(); };
+$('mHard').onclick = () => { sfx.click(); setMode(false); reset(); };
+setMode(easy);
 $('play').onclick = () => { sfx.click(); start(); };
 $('bHow').onclick = () => { sfx.click(); show('mHow'); };
 $('bLb').onclick = $('oLb').onclick = $('wLb').onclick = () => { sfx.click(); openBoard(); };
