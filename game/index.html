@@ -93,6 +93,16 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 .modes button[aria-checked=true]{color:#fff}#mEasy[aria-checked=true]{background:#2fbf71}#mHard[aria-checked=true],#tHard[aria-checked=true]{background:var(--red)}#mFun[aria-checked=true],#tFun[aria-checked=true]{background:#9a6ad8}
 .tabs{margin:4px auto 6px;box-shadow:none;border-width:3px}.tabs button{min-height:40px;font-size:17px}
 .badge.fun{background:#9a6ad8}
+.coins{display:flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--navy);border-radius:14px;padding:2px 10px;font:700 20px Fredoka;color:var(--navy)}.coins img{height:24px}
+.pw{align-self:center;font-size:20px;letter-spacing:1px}
+.shop{text-align:left;margin-top:10px}.wallet{display:flex;justify-content:space-between;align-items:center;font:700 16px Fredoka;margin-bottom:6px}
+.wallet b{display:flex;align-items:center;gap:4px;font-size:22px;color:var(--blue)}.wallet img,.item img{height:22px}
+.items{display:grid;gap:6px}.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:left;background:#fff;border:3px solid #dfe7f3;border-radius:14px;padding:5px 10px;min-height:50px}
+.item b{display:block;font:700 16px/1.1 Fredoka}.item small{display:block;font-size:12px;color:#5a6688;line-height:1.2}.item .ic{font-size:22px;text-align:center}
+.item .pr{display:flex;align-items:center;gap:3px;font:700 17px Fredoka;color:var(--blue)}
+.item[aria-pressed=true]{border-color:#2fbf71;background:#e6f9ee}.item[aria-pressed=true] .pr::before{content:"✓";color:#2fbf71;margin-right:2px}.item:disabled{opacity:.4}
+#mChar .chars img{max-width:52px}
+@media(max-height:700px){#mChar h2{font-size:26px;margin:0 30px 2px}#mChar .card>p{display:none}#mChar .chars{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}#mChar .chars button{font-size:0;padding:3px;gap:0;border-radius:12px}#mChar .item small{display:none}#mChar .item{min-height:40px;padding:3px 8px}#mChar .shop{margin-top:6px}}
 .chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 2px}
 .chars button{background:#fff;border:3px solid #dfe7f3;border-radius:16px;padding:6px 2px 4px;font:700 12px Fredoka;color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:2px}
 .chars button[aria-checked=true]{border-color:var(--org);background:#fff3c4;transform:scale(1.06)}
@@ -123,6 +133,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 
   <div class="hud" id="hud" hidden>
     <div class="timer" id="timer">0:00.00</div><div class="badge" id="badge"></div>
+    <div class="coins" id="coins" hidden><img class="tubeimg" alt=""><span id="coinN">0</span></div><div class="pw" id="pw"></div>
     <div class="slots" id="slots"></div>
   </div>
   <div class="count stroke" id="count"></div>
@@ -157,6 +168,10 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
     <h2 class="stroke">PICK YOUR BESTIE</h2>
     <p>Endless beach · 1 point per step forward</p>
     <div class="chars" id="chars" role="radiogroup" aria-label="Character"></div>
+    <div class="shop">
+      <div class="wallet"><span>POWER-UPS</span><b><img class="tubeimg" alt="Sunscreen"><span id="wallet">0</span></b></div>
+      <div class="items" id="items"></div>
+    </div>
     <button class="btn y" id="charGo">LET'S GO!</button>
   </div></div>
 
@@ -172,6 +187,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
       <div><b>🟢</b>Easy mode: a little gentler, just for fun. Not on the leaderboard.</div>
       <div><b>🔴</b>Hard mode: the real challenge. Fastest time tops the leaderboard!</div>
       <div><b>🎉</b>FUN mode: pick any bestie and hop the endless beach. 1 point per step, with its own FUN Leaderboard!</div>
+      <div><b>🧴</b>In FUN, collect mini Aiken sunscreen and spend it on power-ups. Watch out for trains 🚆!</div>
     </div>
     <button class="btn y" data-close>GOT IT</button>
   </div></div>
@@ -231,6 +247,13 @@ const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('b
 let pid = store.get('pid'); if (!pid) store.set('pid', pid = Math.random().toString(36).slice(2, 12));
 const IMG = {};
 for (const k of [...KEYS, 'bestie_aiken']) { IMG[k] = new Image(); IMG[k].src = `img/${k}.png`; }
+const TUBE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 34"><rect x="3" y="5" width="16" height="21" rx="3" fill="#ffd21f" stroke="#0b1f4a" stroke-width="2"/><rect x="3" y="2" width="16" height="5" rx="1.5" fill="#e0a800" stroke="#0b1f4a" stroke-width="2"/><rect x="6" y="11" width="10" height="5" rx="1.5" fill="#dd201c"/><rect x="6" y="18" width="10" height="2" rx="1" fill="#fff"/><rect x="6" y="25" width="10" height="7" rx="2" fill="#fff" stroke="#0b1f4a" stroke-width="2"/></svg>');
+IMG.tube = new Image(); IMG.tube.src = TUBE;
+const ITEMS = [
+  { id: 'hearts', icon: '❤️', name: 'Extra Heart', desc: 'Survive one hit', cost: 40 },
+  { id: 'shield', icon: '🛡️', name: 'SPF Shield', desc: 'Blocks the sun once', cost: 25 },
+  { id: 'magnet', icon: '🧲', name: 'Tube Magnet', desc: 'Grab sunscreen 1 step away', cost: 20 },
+];
 const tray = (el, got) => el.innerHTML = KEYS.map(k => `<img src="img/${k}.png" alt="${NAMES[k]}" class="${got && !got.has(k) ? 'no' : ''}">`).join('');
 $('slots').innerHTML = KEYS.map(k => `<img id="s-${k}" src="img/${k}.png" alt="${NAMES[k]}">`).join('');
 const fmt = s => { const m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); };
@@ -240,19 +263,23 @@ const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd
 let lanes, plan, placed;
 function newWorld() { lanes = []; plan = { type: 'sand', left: 0 }; placed = fun ? 6 : 0; }   // FUN has no besties to collect
 function makeLane(r, type) {
-  const diff = 1 + Math.min(r, 80) / 95;    // traffic gets about 75% faster by the last bestie
+  const diff = fun ? 1 + Math.min(r, 150) / 85 : 1 + Math.min(r, 80) / 95;    // Hard: ~75% faster by the last bestie; FUN keeps climbing to ~2.8x
   const L = { type, items: [], block: new Map(), dir: Math.random() < .5 ? 1 : -1, star: null, seed: Math.random() * 99 };
   const span = COLS + 6;
   if (type === 'road') {
     L.speed = rnd(1.0, 2.0) * diff * (easy ? .85 : 1);
-    const n = easy ? ri(1, 2) : ri(1, r > 36 ? 3 : 2), kind = Math.random() < .18 ? 'bus' : Math.random() < .3 ? 'mini' : 'car';
+    const n = easy ? ri(1, 2) : fun ? ri(1, r > 60 ? 4 : r > 30 ? 3 : 2) : ri(1, r > 36 ? 3 : 2);
+    let kind = Math.random() < .18 ? 'bus' : Math.random() < .3 ? 'mini' : 'car';
+    if (n === 4 && kind === 'bus') kind = 'car';   // keep gaps wide enough to cross
     const len = { bus: 3, car: 2, mini: 1 }[kind];
     if (kind === 'mini') L.speed *= 1.25;
-    for (let i = 0; i < n; i++) L.items.push({ x: -3 + i * span / n + rnd(0, 1.5), len, kind, col: kind === 'bus' ? '#ffd21f' : CARS[ri(0, CARS.length - 1)] });
+    for (let i = 0; i < n; i++) L.items.push({ x: -3 + i * span / n + rnd(0, n === 4 ? .5 : 1.5), len, kind, col: kind === 'bus' ? '#ffd21f' : CARS[ri(0, CARS.length - 1)] });
   } else if (type === 'sea') {
     L.speed = rnd(.7, 1.3) * diff * (easy ? .85 : 1);
-    const len = easy ? 3 : ri(2, 3), n = 4, col = ['#dd201c', '#0453a6', '#ff9a1f', '#2fbf71'][ri(0, 3)];
+    const len = easy ? 3 : fun && r > 60 && Math.random() < .6 ? 2 : ri(2, 3), n = 4, col = ['#dd201c', '#0453a6', '#ff9a1f', '#2fbf71'][ri(0, 3)];
     for (let i = 0; i < n; i++) L.items.push({ x: -3 + i * span / n, len, col });
+  } else if (type === 'rail') {
+    L.speed = 22; L.t = rnd(1.5, 5); L.train = null;   // a fast train after a warning light and bell
   } else if (r > 3) {
     const n = easy ? ri(0, r > 30 ? 2 : 1) : ri(0, r > 30 ? 3 : 2), kinds = ['umbrella', 'umbrella', 'palm', 'castle'];
     for (let i = 0; i < n; i++) L.block.set(ri(0, COLS - 1), kinds[ri(0, 3)]);
@@ -263,8 +290,9 @@ function nextType(r) {
   if (placed < 6 && r >= TARGET[placed]) return 'sand';
   if (plan.left > 0) { plan.left--; return plan.type; }
   if (plan.type !== 'sand') { plan.type = 'sand'; plan.left = ri(0, 1); return 'sand'; }
-  plan.type = Math.random() < .55 ? 'road' : 'sea';
-  plan.left = ri(1, Math.min(2 + Math.floor(r / 25), plan.type === 'road' ? (easy ? 3 : 4) : (easy ? 2 : 3))) - 1;
+  plan.type = fun && r > 8 && Math.random() < .28 ? 'rail' : Math.random() < .55 ? 'road' : 'sea';
+  plan.left = (fun ? ri(1, Math.min(2 + Math.floor(r / 20), { road: 5, sea: 4, rail: 2 }[plan.type]))
+    : ri(1, Math.min(2 + Math.floor(r / 25), plan.type === 'road' ? (easy ? 3 : 4) : (easy ? 2 : 3)))) - 1;
   return plan.type;
 }
 function lane(r) {
@@ -275,6 +303,7 @@ function lane(r) {
       let c; do c = ri(0, COLS - 1); while (L.block.has(c));
       L.star = { k: KEYS[placed++], c };
     }
+    if (fun && i > 3 && L.type !== 'sea' && Math.random() < .32) { let c; do c = ri(0, COLS - 1); while (L.block.has(c)); L.coin = c; }
     lanes.push(L);
   }
   return lanes[r];
@@ -289,7 +318,7 @@ let S, C = 40, W = 0, H = 0, dpr = 1, mode = 'menu';
 const cv = $('cv'), g = cv.getContext('2d');
 function reset() {
   newWorld();
-  S = { x: 4, r: 0, fx: 4, fr: 0, t: 1, tilt: 0, cam: -3.5, sun: false, got: new Set(), queue: null, time: 0, dead: null, parts: [], clock: 0, pts: 0 };
+  S = { x: 4, r: 0, fx: 4, fr: 0, t: 1, tilt: 0, cam: -3.5, sun: false, got: new Set(), queue: null, time: 0, dead: null, parts: [], clock: 0, pts: 0, coins: 0, hearts: 0, shield: 0, magnet: 0, inv: 0, safe: 0 };
   for (const k of KEYS) $('s-' + k).classList.remove('got');
   $('timer').textContent = fun ? '⭐ 0' : fmt(0);
 }
@@ -314,6 +343,10 @@ const sfx = {
   car: () => { tone(160, .45, 'sawtooth', .08, 50); tone(90, .3, 'square', .05); },
   sea: () => tone(1100, .5, 'sine', .07, 110),
   sun: () => tone(700, .6, 'sawtooth', .05, 140),
+  train: () => { tone(140, .5, 'sawtooth', .08, 45); tone(80, .4, 'square', .05); },
+  coin: () => tone(1320, .09, 'square', .035, 1900),
+  bell: () => seq([1568, 1318, 1568, 1318], 110, 'square', .035),
+  shield: () => seq([523, 784, 1047, 1568], 55),
   beep: hi => tone(hi ? 988 : 523, hi ? .35 : .15, 'square', .06),
   win: () => seq([523, 659, 784, 1047, 784, 1047, 1319], 110, 'triangle', .09),
   click: () => tone(660, .05, 'triangle', .05),
@@ -441,22 +474,35 @@ function popText(html, x, r) {
 function flash() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 
 /* ================= rules ================= */
+function grabTube(QL, q) {
+  QL.coinGot = true; S.coins++; store.set('tubes', store.get('tubes', 0) + 1); $('coinN').textContent = S.coins;
+  sfx.coin(); puff(QL.coin, q, 6, '#ffd21f', 1.6, .07);
+}
+function hudPw() { $('pw').textContent = '❤️'.repeat(S.hearts) + (S.shield ? '🛡️' : '') + (S.magnet ? '🧲' : ''); }
+function revive() {
+  let r = Math.max(S.safe, Math.ceil(S.cam) + 1); while (lane(r).type !== 'sand') r++;
+  const L = lane(r), x = [...Array(COLS).keys()].filter(c => !L.block.has(c)).sort((a, b) => Math.abs(a - S.x) - Math.abs(b - S.x))[0];
+  S.x = S.fx = x; S.r = S.fr = r; S.t = 1; S.inv = 2; S.queue = null; S.cam = Math.min(S.cam, r - 2.5);
+  popText('❤️ Saved!', x, r);
+}
 function die(kind) {
-  if (S.dead) return;
+  if (S.dead || S.inv > 0) return;
+  if (fun && kind === 'sun' && S.shield) { S.shield = 0; hudPw(); S.cam -= 3; S.inv = 1.5; flash(); sfx.shield(); popText('🛡️ SPF!', S.x, S.r); return; }
+  if (fun && S.hearts > 0) { S.hearts--; hudPw(); sfx[kind](); puff(S.x, S.r, 12, '#ff6b8a', 2.5, .1); flash(); revive(); return; }
   S.dead = { kind, t: 0 }; S.shake = .45; sfx[kind]();
   if (kind === 'sea') puff(S.x, S.r, 16, '#ffffff', 2.2, .12);
-  else if (kind === 'car') puff(S.x, S.r, 14, '#fbe560', 3, .11);
+  else if (kind === 'car' || kind === 'train') puff(S.x, S.r, 14, '#fbe560', 3, .11);
   else puff(S.x, S.r, 14, '#ff9a1f', 2, .12);
   try { navigator.vibrate?.(200); } catch {}
   setTimeout(gameOver, 1100);
 }
 function gameOver() {
   mode = 'over'; $('hud').hidden = true;
-  $('overT').textContent = { car: 'BEEP BEEP!', sea: 'SPLASH!', sun: 'TOO HOT!' }[S.dead.kind];
-  $('overS').textContent = { car: 'A car got Bestie. Watch the traffic!', sea: 'Bestie can\'t swim. Stay on the surfboards!', sun: 'The sun caught up. Keep hopping!' }[S.dead.kind];
+  $('overT').textContent = { car: 'BEEP BEEP!', train: 'CHOO CHOO!', sea: 'SPLASH!', sun: 'TOO HOT!' }[S.dead.kind];
+  $('overS').textContent = { car: 'A car got Bestie. Watch the traffic!', train: 'Watch for the flashing light and the bell!', sea: 'Bestie can\'t swim. Stay on the surfboards!', sun: 'The sun caught up. Keep hopping!' }[S.dead.kind];
   $('overTray').hidden = fun; tray($('overTray'), S.got); $('overR').textContent = '';
   if (fun) {
-    $('overN').textContent = `⭐ Score ${S.pts}`;
+    $('overN').innerHTML = `⭐ Score <b>${S.pts}</b> &nbsp;·&nbsp; <img class="tubeimg" src="${TUBE}" alt="Sunscreen" style="height:1.15em;vertical-align:-4px"> +${S.coins}<br><small>You have ${store.get('tubes', 0)} sunscreen to spend</small>`;
     funSubmit(S.pts).then(t => $('overR').textContent = t);
     return show('mOver');
   }
@@ -580,11 +626,24 @@ async function openBoard() {
 }
 
 /* ================= update ================= */
+function rail(L, r, dt) {
+  if (L.train) {
+    L.train.x += L.dir * L.speed * dt;
+    if (L.dir > 0 ? L.train.x > COLS + 1 : L.train.x + L.train.len < -1) { L.train = null; L.items = []; L.t = rnd(2.5, 6); }
+    return;
+  }
+  L.t -= dt;
+  const warn = L.t < 1.4;
+  if (warn && !L.warn && mode === 'play' && Math.abs(r - S.r) < 6) sfx.bell();
+  L.warn = warn;
+  if (L.t <= 0) { L.train = { x: L.dir > 0 ? -14 : COLS + 1, len: 13 }; L.items = [L.train]; L.warn = false; }
+}
 function update(dt) {
   const t0 = performance.now() / 1000;
   if (mode === 'menu') { S.cam += .7 * dt; }
   for (let r = Math.floor(S.cam) - 1; r < S.cam + H / C + 3; r++) {
     if (r < 0) continue; const L = lane(r);
+    if (L.type === 'rail') { rail(L, r, dt); continue; }
     for (const it of L.items) { it.x += L.dir * L.speed * dt; const span = COLS + 6; it.x = ((it.x + 3) % span + span) % span - 3; }
   }
   for (const p of S.parts) { p.t += dt; p.x += p.vx * dt; p.r += p.vr * dt; p.vr -= 1.5 * dt; }
@@ -593,7 +652,7 @@ function update(dt) {
   if (S.dead) { S.dead.t += dt; return; }
   if (mode !== 'play') return;
 
-  S.time += dt;
+  S.time += dt; S.inv = Math.max(0, S.inv - dt);
   if (!fun) $('timer').textContent = fmt(S.time);
   else if (S.r > S.pts) { S.pts = S.r; $('timer').textContent = '⭐ ' + S.pts; }   // 1 point per new row reached
   if (S.t < 1) { S.t = Math.min(1, S.t + dt / .12); if (S.t === 1) { S.tilt = 0; if (S.queue) { const q = S.queue; S.queue = null; move(...q); } } }
@@ -607,6 +666,11 @@ function update(dt) {
       S.x += L.dir * L.speed * dt; S.x += (seat - S.x) * Math.min(1, dt * 20); S.fx = S.x; S.ride = b;
       if (S.x < -.45 || S.x > COLS - .55) return die('sea');
     }
+    if (L.type === 'sand') S.safe = S.r;
+    if (fun) for (let q = S.r - S.magnet; q <= S.r + S.magnet; q++) {
+      const QL = q >= 0 && lane(q);
+      if (QL && QL.coin != null && !QL.coinGot && Math.abs(QL.coin - S.x) <= (S.magnet ? 1.6 : .5)) grabTube(QL, q);
+    }
     if (L.star && L.star.c === Math.round(S.x) && !S.got.has(L.star.k)) {
       const k = L.star.k; S.got.add(k); $('s-' + k).classList.add('got'); sfx.get(); flash();
       puff(S.x, S.r, 18, GLOW[k], 3, .1); puff(S.x, S.r, 10, '#fff', 2, .08);
@@ -615,7 +679,7 @@ function update(dt) {
     }
   }
   const CL = lane(S.t > .5 ? S.r : S.fr);
-  if (CL.type === 'road' && CL.items.some(it => vx + .78 > it.x + .1 && vx + .22 < it.x + it.len - .1)) return die('car');
+  if ((CL.type === 'road' || CL.type === 'rail') && CL.items.some(it => vx + .78 > it.x + .1 && vx + .22 < it.x + it.len - .1)) return die(CL.type === 'rail' ? 'train' : 'car');
   // camera follows Bestie; once moving, the sun pushes it up and catches anyone who falls behind
   const follow = vr - 3.6;
   if (follow > S.cam) S.cam += (follow - S.cam) * Math.min(1, dt * 6);
@@ -636,6 +700,11 @@ function floor(r, L, now) {
     if (up !== 'road') { g.fillStyle = '#c9cfdc'; g.fillRect(0, y, W, C * .1); g.fillStyle = '#9aa3b8'; g.fillRect(0, y + C * .1, W, C * .04); }
     else { g.fillStyle = 'rgba(255,255,255,.75)'; for (let x = 0; x < COLS; x++) g.fillRect(x * C + C * .25, y - C * .03, C * .5, C * .06); }
     if (dn !== 'road') { g.fillStyle = '#c9cfdc'; g.fillRect(0, y + C * .9, W, C * .1); }
+  } else if (L.type === 'rail') {
+    g.drawImage(sprite('rail', W, C + 1, c => { c.fillStyle = '#9a9eab'; c.fillRect(0, 0, W, C + 1);
+      c.fillStyle = '#6b4a2e'; for (let x = 0; x < W; x += C * .5) c.fillRect(x + C * .1, C * .16, C * .2, C * .68);
+      c.fillStyle = '#e3e6ee'; c.fillRect(0, C * .28, W, C * .08); c.fillRect(0, C * .64, W, C * .08); }), 0, y, W, C + 1);
+    if (L.warn && Math.floor(now * 6) % 2) { g.fillStyle = 'rgba(255,40,40,.22)'; g.fillRect(0, y, W, C); }
   } else {
     // waves and shore foam are pre-drawn strips, twice the screen wide, slid sideways each frame
     const per = C * .45 * 2 * Math.PI, wave = sprite('sea' + r % 2, W + per, C + 1, c => {
@@ -656,8 +725,31 @@ function floor(r, L, now) {
     }
   }
 }
+function paintTrain(c, w, h, dir) {
+  const k = C;
+  for (let i = 0; i * k < w - k; i += 3.25) {
+    const x = i * k + k * .06, cw = Math.min(3 * k, w - i * k) - k * .12;
+    rr(c, x + 3, k * .22, cw, k * .7, k * .14, 'rgba(0,0,0,.22)');
+    rr(c, x, k * .1, cw, k * .7, k * .14, i ? '#0453a6' : '#dd201c');
+    rr(c, x, k * .5, cw, k * .1, 2, '#fbe560');
+    for (let j = 0; j < 4; j++) rr(c, x + k * .2 + j * (cw - k * .4) / 4, k * .18, (cw - k * .4) / 4 - k * .1, k * .22, 3, '#bfe3ff');
+    c.lineWidth = Math.max(1.5, k * .045); c.strokeStyle = OUT; c.beginPath(); c.roundRect(x, k * .1, cw, k * .7, k * .14); c.stroke();
+  }
+  c.fillStyle = '#fff3a0'; c.beginPath(); c.arc(dir > 0 ? w - k * .25 : k * .25, k * .45, k * .1, 0, 7); c.fill();
+}
 function objects(r, L, now) {
   const y = Y(r);
+  if (L.coin != null && !L.coinGot && IMG.tube.complete) {
+    const cx = L.coin * C + C / 2, b = Math.sin(now * 5 + r) * C * .06, w = C * .42, h = w * 34 / 22;
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(cx, y + C * .82, C * .2, C * .07, 0, 0, 7); g.fill();
+    g.save(); g.translate(cx, y + C * .45 + b); g.rotate(Math.sin(now * 3 + r) * .2); g.drawImage(IMG.tube, -w / 2, -h / 2, w, h); g.restore();
+  }
+  if (L.type === 'rail') {
+    const px = C * .3, on = L.warn && Math.floor(now * 6) % 2;
+    rr(g, px - C * .04, y - C * .5, C * .08, C * .85, 2, '#3a4363');
+    g.fillStyle = on ? '#ff2a2a' : '#6a2626'; g.beginPath(); g.arc(px, y - C * .5, C * .15, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = OUT; g.stroke();
+    if (L.train) g.drawImage(sprite('train' + L.dir, L.train.len * C, C, c => paintTrain(c, L.train.len * C, C, L.dir)), L.train.x * C, y, L.train.len * C, C);
+  }
   for (const [c, kind] of L.block) g.drawImage(sprite('k' + kind, C, C * 1.6, (cx, w, h) => paintBlock(cx, w, h, kind)), c * C, y + C - C * 1.6 + C * .3, C, C * 1.6);
   if (L.type === 'road') for (const it of L.items)
     g.drawImage(sprite(`c${it.kind}${it.len}${it.col}${L.dir}`, it.len * C, C, (c, w, h) => paintCar(c, w, h, it, L.dir)), it.x * C, y, it.len * C, C);
@@ -685,6 +777,7 @@ function bestie(now) {
   }
   if (S.ride && !d) { g.fillStyle = 'rgba(251,229,96,.9)'; g.beginPath(); g.ellipse(cx, base, C * .46, C * .2, 0, 0, 7); g.fill(); }
   g.fillStyle = S.ride ? 'rgba(0,30,70,.4)' : 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, base, C * .34 * (1 - hop / C * .5), C * .12, 0, 0, 7); g.fill();
+  if (S.inv > 0 && !d && Math.floor(S.inv * 10) % 2) return;   // blink while protected
   g.save(); g.globalAlpha = alpha; g.translate(cx, base + dy); g.rotate(rot); g.scale(sx, sy);
   const im = IMG[fun ? char : 'bestie_aiken'];   // never mirrored, so the Aiken logo reads correctly
   if (im.complete && im.naturalWidth) { const w = C * (im === IMG.bestie_aiken ? 1.64 : 1.5), h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, -w / 2, -h - C * .04, w, h); }
@@ -747,7 +840,13 @@ function start(picked) {
   if (fun && !picked && store.get('name')) return pickChar();
   if (!store.get('name')) { show('mName'); $('nameIn').value = ''; setTimeout(() => $('nameIn').focus(), 50); return; }
   try { ac = ac || new AudioContext(); ac.resume(); } catch {}
-  show(null); reset(); $('menu').hidden = true; $('hud').hidden = false; $('slots').hidden = fun; mode = 'count';
+  show(null); reset(); $('menu').hidden = true; $('hud').hidden = false; $('slots').hidden = fun; $('coins').hidden = !fun; mode = 'count';
+  if (fun) {   // pay for the power-ups picked in the shop
+    let wallet = store.get('tubes', 0);
+    for (const it of ITEMS) if (cart.has(it.id)) { if (wallet >= it.cost) { wallet -= it.cost; S[it.id] = 1; } else cart.delete(it.id); }
+    store.set('tubes', wallet); store.set('cart', [...cart]); $('coinN').textContent = 0;
+  }
+  hudPw();
   let n = 3; const tick = () => {
     $('count').innerHTML = `<span>${n || 'GO!'}</span>`; sfx.beep(!n);
     if (n-- > 0) setTimeout(tick, 650); else { mode = 'play'; $('hint').hidden = false; setTimeout(() => $('count').innerHTML = '', 600); }
@@ -767,11 +866,23 @@ function setMode(m) { gm = m; easy = m === 'easy'; fun = m === 'fun'; store.set(
 for (const [id, v] of [['mEasy', 'easy'], ['mHard', 'hard'], ['mFun', 'fun']]) $(id).onclick = () => { sfx.click(); setMode(v); reset(); };
 setMode(gm);
 function pickChar() {
+  renderShop();
   $('chars').innerHTML = CHARS.map(k => `<button role="radio" data-k="${k}" aria-checked="${k === char}"><img src="img/${k}.png" alt="">${k === 'bestie_aiken' ? 'BESTIE' : NAMES[k]}</button>`).join('');
   show('mChar');
 }
 $('chars').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; sfx.click(); char = b.dataset.k; store.set('char', char);
   $('chars').querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); };
+let cart = new Set(store.get('cart', []));
+function renderShop() {
+  const wallet = store.get('tubes', 0), spent = () => ITEMS.filter(i => cart.has(i.id)).reduce((a, i) => a + i.cost, 0);
+  for (const it of ITEMS) if (cart.has(it.id) && spent() > wallet) cart.delete(it.id);
+  $('wallet').textContent = wallet - spent();
+  $('items').innerHTML = ITEMS.map(it => `<button class="item" data-i="${it.id}" aria-pressed="${cart.has(it.id)}" ${!cart.has(it.id) && wallet - spent() < it.cost ? 'disabled' : ''}>
+    <span class="ic">${it.icon}</span><span><b>${it.name}</b><small>${it.desc}</small></span><span class="pr"><img class="tubeimg" src="${TUBE}" alt="">${it.cost}</span></button>`).join('');
+}
+$('items').onclick = e => { const b = e.target.closest('[data-i]'); if (!b || b.disabled) return; sfx.click();
+  cart.has(b.dataset.i) ? cart.delete(b.dataset.i) : cart.add(b.dataset.i); store.set('cart', [...cart]); renderShop(); };
+document.querySelectorAll('.tubeimg').forEach(i => i.src = TUBE);
 $('charGo').onclick = () => start(true);
 $('tHard').onclick = () => { sfx.click(); board('hard'); };
 $('tFun').onclick = () => { sfx.click(); board('fun'); };
@@ -779,7 +890,7 @@ $('play').onclick = () => { sfx.click(); start(); };
 $('bHow').onclick = () => { sfx.click(); show('mHow'); };
 $('bLb').onclick = $('oLb').onclick = $('wLb').onclick = () => { sfx.click(); board(fun ? 'fun' : 'hard'); };
 $('bMute').onclick = () => { setMute(!muted); sfx.click(); };
-$('retry').onclick = $('again').onclick = () => start(true);
+$('retry').onclick = $('again').onclick = () => start(!fun);   // FUN goes back to the shop first
 $('oMenu').onclick = $('wMenu').onclick = () => toMenu();
 // close buttons; after a finished run they return to the result card
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { sfx.click(); show(mode === 'over' ? 'mOver' : mode === 'win' ? 'mWin' : null); });
