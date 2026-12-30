@@ -89,8 +89,15 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
 .slots img.got{filter:none;opacity:1;animation:slot .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes slot{from{transform:scale(2.2) rotate(-20deg)}}
 .modes{display:flex;gap:6px;width:min(100%,380px);margin-bottom:14px;background:rgba(255,255,255,.95);border:4px solid var(--navy);border-radius:999px;padding:4px;box-shadow:0 5px 0 var(--navy)}
-.modes button{flex:1;min-height:44px;border-radius:999px;font:700 20px Fredoka;color:#7a86a6}
-.modes button[aria-checked=true]{color:#fff}#mEasy[aria-checked=true]{background:#2fbf71}#mHard[aria-checked=true]{background:var(--red)}
+.modes button{flex:1;min-height:44px;border-radius:999px;font:700 min(20px,4.6vw) Fredoka;color:#7a86a6;white-space:nowrap}
+.modes button[aria-checked=true]{color:#fff}#mEasy[aria-checked=true]{background:#2fbf71}#mHard[aria-checked=true],#tHard[aria-checked=true]{background:var(--red)}#mFun[aria-checked=true],#tFun[aria-checked=true]{background:#9a6ad8}
+.tabs{margin:4px auto 6px;box-shadow:none;border-width:3px}.tabs button{min-height:40px;font-size:17px}
+.badge.fun{background:#9a6ad8}
+.chars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 2px}
+.chars button{background:#fff;border:3px solid #dfe7f3;border-radius:16px;padding:6px 2px 4px;font:700 12px Fredoka;color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:2px}
+.chars button[aria-checked=true]{border-color:var(--org);background:#fff3c4;transform:scale(1.06)}
+.chars img{width:100%;aspect-ratio:1;object-fit:contain}
+.lb .ch{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:6px}
 .badge{align-self:center;font:700 14px Fredoka;color:#fff;padding:3px 10px;border-radius:999px;border:2px solid #fff;background:var(--red)}.badge.easy{background:#2fbf71}
 .pause{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.92);border:3px solid var(--navy);font-size:18px;display:grid;place-items:center}
 .count{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;font-size:min(40vw,190px)}
@@ -127,7 +134,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
     <div class="stage" id="stage"><img class="hero" src="img/bestie_aiken.png" alt="Bestie"></div>
     <div class="who" id="who" hidden>Player <b id="whoName"></b><button id="rename">Change</button></div>
     <div style="width:100%;display:flex;flex-direction:column;align-items:center">
-      <div class="modes" role="radiogroup" aria-label="Mode"><button id="mEasy" role="radio">EASY</button><button id="mHard" role="radio">HARD 🏆</button></div>
+      <div class="modes" role="radiogroup" aria-label="Mode"><button id="mEasy" role="radio">EASY</button><button id="mHard" role="radio">HARD 🏆</button><button id="mFun" role="radio">FUN 🎉</button></div>
       <button class="play" id="play">PLAY</button>
       <div class="row">
         <button class="ib" id="bLb" aria-label="Leaderboard">🏆</button>
@@ -145,6 +152,14 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
     <button class="btn y" type="submit">LET'S GO!</button>
   </form></div>
 
+  <div class="modal" id="mChar" hidden><div class="card">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h2 class="stroke">PICK YOUR BESTIE</h2>
+    <p>Endless beach · 1 point per step forward</p>
+    <div class="chars" id="chars" role="radiogroup" aria-label="Character"></div>
+    <button class="btn y" id="charGo">LET'S GO!</button>
+  </div></div>
+
   <div class="modal" id="mHow" hidden><div class="card">
     <button class="x" data-close aria-label="Close">✕</button>
     <h2 class="stroke">HOW TO PLAY</h2>
@@ -156,14 +171,16 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
       <div><b>☀️</b>Keep moving. The sun is chasing you!</div>
       <div><b>🟢</b>Easy mode: a little gentler, just for fun. Not on the leaderboard.</div>
       <div><b>🔴</b>Hard mode: the real challenge. Fastest time tops the leaderboard!</div>
+      <div><b>🎉</b>FUN mode: pick any bestie and hop the endless beach. 1 point per step, with its own FUN Leaderboard!</div>
     </div>
     <button class="btn y" data-close>GOT IT</button>
   </div></div>
 
   <div class="modal" id="mLb" hidden><div class="card">
     <button class="x" data-close aria-label="Close">✕</button>
-    <h2 class="stroke">🏆 FASTEST</h2>
-    <p>Hard mode · least time to collect all 6 besties</p>
+    <h2 class="stroke" id="lbT">🏆 FASTEST</h2>
+    <div class="modes tabs" role="radiogroup" aria-label="Leaderboard"><button id="tHard" role="radio">🏆 HARD</button><button id="tFun" role="radio">🎉 FUN</button></div>
+    <p id="lbS">Hard mode · least time to collect all 6 besties</p>
     <ol class="lb" id="lbList"></ol>
     <div class="note" id="lbNote"></div>
     <button class="btn y" data-close>CLOSE</button>
@@ -174,6 +191,7 @@ input.name{width:100%;margin-top:8px;font:700 26px Fredoka;text-align:center;pad
     <p id="overS"></p>
     <div class="tray" id="overTray"></div>
     <p id="overN"></p>
+    <p class="rank" id="overR"></p>
     <button class="btn" id="retry">TRY AGAIN</button>
     <div class="btns2"><button class="btn w" id="oMenu">Menu</button><button class="btn w" id="oLb">🏆 Board</button></div>
   </div></div>
@@ -197,7 +215,8 @@ function store0(k) { try { return JSON.parse(localStorage.getItem('bc_' + k)); }
    Left empty, the leaderboard keeps scores on this phone only. */
 const FIREBASE = { apiKey: 'AIzaSyAEekiAug290z9I3eovu4tfOkTIYA6VW7A', projectId: 'bestie-crossing' };
 
-let easy = store0('mode') === 'easy';   // Hard is the leaderboard mode and keeps its tuning
+let gm = ['easy', 'hard', 'fun'].includes(store0('mode')) ? store0('mode') : 'hard';
+let easy = gm === 'easy', fun = gm === 'fun';   // FUN plays with Hard's tuning, endlessly
 const COLS = 9, KEYS = ['chill', 'bubbly', 'twist', 'chic', 'slay', 'buddy'];
 const NAMES = { chill: 'CHILL', bubbly: 'BUBBLY', twist: 'TWIST', chic: 'CHIC', slay: 'SLAY', buddy: 'BUDDY' };
 const GLOW = { chill: '#f5c400', bubbly: '#ee6fb0', twist: '#9a6ad8', chic: '#f08a2a', slay: '#58a8e8', buddy: '#1d4fb0' };
@@ -206,6 +225,8 @@ const TARGET = KEYS.map((_, i) => 10 + i * 12);
 const CARS = ['#dd201c', '#0453a6', '#ffd21f', '#4fb0e8', '#ffffff', '#ee6fb0', '#2fbf71'];
 
 const $ = id => document.getElementById(id);
+const CHARS = ['bestie_aiken', 'chill', 'bubbly', 'twist', 'chic', 'slay', 'buddy'];
+let char = CHARS.includes(store0('char')) ? store0('char') : 'bestie_aiken';
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('bc_' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('bc_' + k, JSON.stringify(v)); } catch {} } };
 let pid = store.get('pid'); if (!pid) store.set('pid', pid = Math.random().toString(36).slice(2, 12));
 const IMG = {};
@@ -217,7 +238,7 @@ const fmt = s => { const m = Math.floor(s / 60); return m + ':' + (s - m * 60).t
 /* ================= world ================= */
 const rnd = (a, b) => a + Math.random() * (b - a), ri = (a, b) => Math.floor(rnd(a, b + 1));
 let lanes, plan, placed;
-function newWorld() { lanes = []; plan = { type: 'sand', left: 0 }; placed = 0; }
+function newWorld() { lanes = []; plan = { type: 'sand', left: 0 }; placed = fun ? 6 : 0; }   // FUN has no besties to collect
 function makeLane(r, type) {
   const diff = 1 + Math.min(r, 80) / 95;    // traffic gets about 75% faster by the last bestie
   const L = { type, items: [], block: new Map(), dir: Math.random() < .5 ? 1 : -1, star: null, seed: Math.random() * 99 };
@@ -268,9 +289,9 @@ let S, C = 40, W = 0, H = 0, dpr = 1, mode = 'menu';
 const cv = $('cv'), g = cv.getContext('2d');
 function reset() {
   newWorld();
-  S = { x: 4, r: 0, fx: 4, fr: 0, t: 1, tilt: 0, cam: -3.5, sun: false, got: new Set(), queue: null, time: 0, dead: null, parts: [], clock: 0 };
+  S = { x: 4, r: 0, fx: 4, fr: 0, t: 1, tilt: 0, cam: -3.5, sun: false, got: new Set(), queue: null, time: 0, dead: null, parts: [], clock: 0, pts: 0 };
   for (const k of KEYS) $('s-' + k).classList.remove('got');
-  $('timer').textContent = fmt(0);
+  $('timer').textContent = fun ? '⭐ 0' : fmt(0);
 }
 function resize() {
   const b = $('app').getBoundingClientRect();
@@ -433,7 +454,12 @@ function gameOver() {
   mode = 'over'; $('hud').hidden = true;
   $('overT').textContent = { car: 'BEEP BEEP!', sea: 'SPLASH!', sun: 'TOO HOT!' }[S.dead.kind];
   $('overS').textContent = { car: 'A car got Bestie. Watch the traffic!', sea: 'Bestie can\'t swim. Stay on the surfboards!', sun: 'The sun caught up. Keep hopping!' }[S.dead.kind];
-  tray($('overTray'), S.got);
+  $('overTray').hidden = fun; tray($('overTray'), S.got); $('overR').textContent = '';
+  if (fun) {
+    $('overN').textContent = `⭐ Score ${S.pts}`;
+    funSubmit(S.pts).then(t => $('overR').textContent = t);
+    return show('mOver');
+  }
   const run = { got: S.got.size, ms: Math.round(S.time * 1000) }, prev = store.get('dnf');
   if (!easy && !store.get('best') && (!prev || rank(run, prev) < 0)) { store.set('dnf', run); submit(run.ms, run.got); }
   $('overN').textContent = `${S.got.size} of 6 besties in ${fmt(S.time)}`;
@@ -483,8 +509,59 @@ async function submit(ms, got = 6) {
     return list[i].ms === ms ? `🏆 You're #${i + 1} on the leaderboard!` : `Your best is still #${i + 1} (${fmt(list[i].ms / 1000)})`;
   } catch { return 'Couldn\'t save online. Your win still counts!'; }
 }
+const funRank = (a, b) => b.score - a.score;
+function funBest(rows) { const seen = new Set(); return rows.sort(funRank).filter(x => !seen.has(x.pid) && seen.add(x.pid)); }
+console.assert(funBest([{ pid: 'a', score: 5 }, { pid: 'b', score: 9 }, { pid: 'a', score: 12 }]).map(x => x.pid + x.score).join() === 'a12,b9', 'fun order');
+async function funTop() {
+  if (!FS) return funBest(store.get('funscores', []));
+  const res = await fetch(`${FS}:runQuery?key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'fun' }], orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: 5000 } }) });
+  if (!res.ok) throw new Error(res.status);
+  return funBest((await res.json()).filter(x => x.document).map(({ document: { fields: f } }) => ({ name: f.name.stringValue, score: +f.score.integerValue, pid: f.pid.stringValue, char: f.char?.stringValue })));
+}
+async function funSubmit(score) {
+  const best = store.get('funbest', 0);
+  if (score <= best) return score ? `Your best is still ⭐ ${best}` : '';
+  store.set('funbest', score);
+  const row = { name: store.get('name', 'Bestie'), score, pid, char };
+  try {
+    if (FS) {
+      const res = await fetch(`${FS}/fun?key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { name: { stringValue: row.name }, score: { integerValue: String(score) }, pid: { stringValue: pid }, char: { stringValue: char } } }) });
+      if (!res.ok) throw new Error(res.status);
+    } else store.set('funscores', [...store.get('funscores', []), row].sort(funRank).slice(0, 200));
+    const list = await funTop(), i = list.findIndex(x => x.pid === pid);
+    return i < 0 ? '🎉 New best!' : `🎉 New best! You're #${i + 1} on the FUN board`;
+  } catch { return '🎉 New best! (Couldn\'t save online)'; }
+}
+async function openFunBoard() {
+  const ol = $('lbList'); ol.innerHTML = '<li><span></span><span class="n">Loading…</span></li>';
+  $('lbNote').textContent = FS ? '' : 'Showing scores on this phone only.';
+  try {
+    const list = await funTop(); ol.textContent = '';
+    if (!list.length) { const li = document.createElement('li'); li.innerHTML = '<span></span><span class="n">No players yet. Be the first!</span>'; ol.append(li); }
+    list.forEach((x, i) => {
+      const li = document.createElement('li'); if (x.pid === pid) li.className = 'me';
+      const a = document.createElement('span'); a.className = 'r'; a.textContent = ['🥇', '🥈', '🥉'][i] || i + 1;
+      const n = document.createElement('span'); n.className = 'n';
+      if (CHARS.includes(x.char)) { const im = document.createElement('img'); im.src = `img/${x.char}.png`; im.alt = ''; im.className = 'ch'; n.append(im); }
+      n.append(x.name);   // names come from other players: text only
+      const t = document.createElement('span'); t.className = 't'; t.textContent = '⭐ ' + x.score;
+      li.append(a, n, t); ol.append(li);
+    });
+    const mine = list.findIndex(x => x.pid === pid);
+    if (list.length) $('lbNote').textContent = (mine < 0 ? '' : `You're #${mine + 1} · `) + `${list.length} player${list.length > 1 ? 's' : ''}` + (list.length > 6 ? ' · scroll to see everyone' : '') + (FS ? '' : ' · this phone only');
+  } catch { ol.innerHTML = '<li><span></span><span class="n">Couldn\'t load the leaderboard. Check your connection.</span></li>'; }
+}
+function board(which) {
+  const f = which === 'fun';
+  $('tHard').setAttribute('aria-checked', !f); $('tFun').setAttribute('aria-checked', f);
+  $('lbT').textContent = f ? '🎉 FUN LEADERBOARD' : '🏆 FASTEST';
+  $('lbS').textContent = f ? 'FUN mode · most steps forward, 1 point each' : 'Hard mode · least time to collect all 6 besties';
+  show('mLb'); f ? openFunBoard() : openBoard();
+}
 async function openBoard() {
-  show('mLb'); const ol = $('lbList'); ol.innerHTML = '<li><span></span><span class="n">Loading…</span></li>';
+  const ol = $('lbList'); ol.innerHTML = '<li><span></span><span class="n">Loading…</span></li>';
   $('lbNote').textContent = FS ? '' : 'Showing scores on this phone only.';
   try {
     const list = await topScores(); ol.textContent = '';
@@ -516,7 +593,9 @@ function update(dt) {
   if (S.dead) { S.dead.t += dt; return; }
   if (mode !== 'play') return;
 
-  S.time += dt; $('timer').textContent = fmt(S.time);
+  S.time += dt;
+  if (!fun) $('timer').textContent = fmt(S.time);
+  else if (S.r > S.pts) { S.pts = S.r; $('timer').textContent = '⭐ ' + S.pts; }   // 1 point per new row reached
   if (S.t < 1) { S.t = Math.min(1, S.t + dt / .12); if (S.t === 1) { S.tilt = 0; if (S.queue) { const q = S.queue; S.queue = null; move(...q); } } }
   const L = lane(S.r), vr = S.fr + (S.r - S.fr) * S.t, vx = S.fx + (S.x - S.fx) * S.t;
   S.ride = null;
@@ -607,7 +686,8 @@ function bestie(now) {
   if (S.ride && !d) { g.fillStyle = 'rgba(251,229,96,.9)'; g.beginPath(); g.ellipse(cx, base, C * .46, C * .2, 0, 0, 7); g.fill(); }
   g.fillStyle = S.ride ? 'rgba(0,30,70,.4)' : 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(cx, base, C * .34 * (1 - hop / C * .5), C * .12, 0, 0, 7); g.fill();
   g.save(); g.globalAlpha = alpha; g.translate(cx, base + dy); g.rotate(rot); g.scale(sx, sy);
-  if (IMG.bestie_aiken.complete) g.drawImage(IMG.bestie_aiken, -C * .82, -C * 1.5, C * 1.64, C * 1.46);   // never mirrored, so the Aiken logo reads correctly
+  const im = IMG[fun ? char : 'bestie_aiken'];   // never mirrored, so the Aiken logo reads correctly
+  if (im.complete && im.naturalWidth) { const w = C * (im === IMG.bestie_aiken ? 1.64 : 1.5), h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, -w / 2, -h - C * .04, w, h); }
   g.restore(); g.globalAlpha = 1;
 }
 function sunChaser(now) {
@@ -656,17 +736,18 @@ function orbit(t) {
     im.style.transform = `translate(-50%,-50%) translate(${Math.cos(a) * rx}px,${z * ry + st.clientHeight * .08}px) scale(${.75 + z * .25})`;
     im.style.zIndex = z > 0 ? 3 : 1; });
 }
-const modals = ['mName', 'mHow', 'mLb', 'mOver', 'mWin'];
+const modals = ['mName', 'mChar', 'mHow', 'mLb', 'mOver', 'mWin'];
 function show(id) { modals.forEach(m => $(m).hidden = m !== id); if (id) $('hint').hidden = true; }
 function hideModal(id) { $(id).hidden = true; }
 function toMenu() {
   mode = 'menu'; show(null); reset(); $('menu').hidden = false; $('hud').hidden = true; $('hint').hidden = true;
   const n = store.get('name'); $('who').hidden = !n; $('whoName').textContent = n || '';
 }
-function start() {
+function start(picked) {
+  if (fun && !picked && store.get('name')) return pickChar();
   if (!store.get('name')) { show('mName'); $('nameIn').value = ''; setTimeout(() => $('nameIn').focus(), 50); return; }
   try { ac = ac || new AudioContext(); ac.resume(); } catch {}
-  show(null); reset(); $('menu').hidden = true; $('hud').hidden = false; mode = 'count';
+  show(null); reset(); $('menu').hidden = true; $('hud').hidden = false; $('slots').hidden = fun; mode = 'count';
   let n = 3; const tick = () => {
     $('count').innerHTML = `<span>${n || 'GO!'}</span>`; sfx.beep(!n);
     if (n-- > 0) setTimeout(tick, 650); else { mode = 'play'; $('hint').hidden = false; setTimeout(() => $('count').innerHTML = '', 600); }
@@ -680,17 +761,25 @@ $('nameForm').addEventListener('submit', e => {
   $('nameErr').textContent = ''; store.set('name', v); $('nameIn').blur(); toMenu(); start();
 });
 $('rename').onclick = () => { sfx.click(); show('mName'); $('nameIn').value = store.get('name', ''); };
-function setMode(e) { easy = e; store.set('mode', e ? 'easy' : 'hard');
-  $('mEasy').setAttribute('aria-checked', e); $('mHard').setAttribute('aria-checked', !e);
-  $('badge').textContent = e ? 'EASY' : 'HARD'; $('badge').classList.toggle('easy', e); }
-$('mEasy').onclick = () => { sfx.click(); setMode(true); reset(); };
-$('mHard').onclick = () => { sfx.click(); setMode(false); reset(); };
-setMode(easy);
+function setMode(m) { gm = m; easy = m === 'easy'; fun = m === 'fun'; store.set('mode', m);
+  for (const [id, v] of [['mEasy', 'easy'], ['mHard', 'hard'], ['mFun', 'fun']]) $(id).setAttribute('aria-checked', m === v);
+  $('badge').textContent = m.toUpperCase(); $('badge').className = 'badge ' + m; }
+for (const [id, v] of [['mEasy', 'easy'], ['mHard', 'hard'], ['mFun', 'fun']]) $(id).onclick = () => { sfx.click(); setMode(v); reset(); };
+setMode(gm);
+function pickChar() {
+  $('chars').innerHTML = CHARS.map(k => `<button role="radio" data-k="${k}" aria-checked="${k === char}"><img src="img/${k}.png" alt="">${k === 'bestie_aiken' ? 'BESTIE' : NAMES[k]}</button>`).join('');
+  show('mChar');
+}
+$('chars').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; sfx.click(); char = b.dataset.k; store.set('char', char);
+  $('chars').querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x === b)); };
+$('charGo').onclick = () => start(true);
+$('tHard').onclick = () => { sfx.click(); board('hard'); };
+$('tFun').onclick = () => { sfx.click(); board('fun'); };
 $('play').onclick = () => { sfx.click(); start(); };
 $('bHow').onclick = () => { sfx.click(); show('mHow'); };
-$('bLb').onclick = $('oLb').onclick = $('wLb').onclick = () => { sfx.click(); openBoard(); };
+$('bLb').onclick = $('oLb').onclick = $('wLb').onclick = () => { sfx.click(); board(fun ? 'fun' : 'hard'); };
 $('bMute').onclick = () => { setMute(!muted); sfx.click(); };
-$('retry').onclick = $('again').onclick = () => start();
+$('retry').onclick = $('again').onclick = () => start(true);
 $('oMenu').onclick = $('wMenu').onclick = () => toMenu();
 // close buttons; after a finished run they return to the result card
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { sfx.click(); show(mode === 'over' ? 'mOver' : mode === 'win' ? 'mWin' : null); });
