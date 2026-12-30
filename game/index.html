@@ -298,7 +298,8 @@ function nextType(r) {
 function lane(r) {
   while (lanes.length <= r) {
     const i = lanes.length, L = makeLane(i, i < 4 ? 'sand' : nextType(i));
-    if (L.type === 'sea' && lanes[i - 1]?.type === 'sea') L.dir = -lanes[i - 1].dir;
+    // neighbouring roads/seas always run opposite ways: same-direction lanes at a similar speed can lock their gaps out of line forever
+    if ((L.type === 'sea' || L.type === 'road') && lanes[i - 1]?.type === L.type) L.dir = -lanes[i - 1].dir;
     if (L.type === 'sand' && placed < 6 && i >= TARGET[placed]) {
       let c; do c = ri(0, COLS - 1); while (L.block.has(c));
       L.star = { k: KEYS[placed++], c };
