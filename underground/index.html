@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Underground Bestie</title>
+<meta name="description" content="Insiders only. Bestie deals blackjack. Just for fun: no real money, sunscreen only.">
+<meta name="theme-color" content="#0d0812">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ffcc33;--pink:#ff3fa4;--cyan:#3ff0ff;--ink:#0d0812;--plum:#2a1838}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;font-family:'Press Start 2P',monospace;color:#f4efe2;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.px{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 12px;font-size:12px;line-height:1.3;color:#1a0f1f;background:var(--gold);
+  box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.35),0 0 0 3px #000,0 6px 0 3px #000;margin:3px 3px 9px}
+.px:active:not(:disabled){transform:translateY(4px);box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.35),0 0 0 3px #000,0 2px 0 3px #000}
+.px:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+.px.pink{background:var(--pink);color:#fff}.px.cyan{background:var(--cyan)}.px.green{background:#3ee07a}.px.red{background:#ff4a4a;color:#fff}.px.dark{background:#4a3560;color:#fff}
+.px.wide{width:100%}
+.tube{height:1.25em;vertical-align:-.25em;image-rendering:pixelated}
+#top{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);display:flex;justify-content:space-between;align-items:flex-start;padding:0 8px;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+.chip{background:rgba(13,8,18,.85);box-shadow:0 0 0 3px #000,inset 0 0 0 2px #4a3560;padding:7px 8px;font-size:10px;display:flex;align-items:center;gap:5px}
+#code{color:var(--cyan)}
+#panel{position:fixed;left:0;right:0;bottom:0;padding:10px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(13,8,18,.94);box-shadow:0 -3px 0 #000,0 -6px 0 #3a2350;z-index:4;text-align:center;min-height:150px}
+#panel .st{font-size:10px;line-height:1.6;min-height:2.2em;margin:0 0 6px;color:#e9dcff}
+#panel .st b{color:var(--gold);font-weight:400}
+#panel .bt{display:flex;flex-wrap:wrap;justify-content:center}
+#panel .bt .px{flex:1 1 40%;max-width:200px}
+.chips{display:flex;justify-content:center;gap:8px;width:100%;margin-bottom:6px}
+.cbtn{width:54px;height:54px;border-radius:50%;font-size:10px;color:#fff;box-shadow:0 0 0 3px #000,0 5px 0 3px #000,inset 0 0 0 5px rgba(255,255,255,.85),inset 0 0 0 8px currentColor;text-shadow:2px 2px 0 #000}
+.cbtn:active{transform:translateY(3px)}
+.cbtn:disabled{filter:grayscale(1) brightness(.5)}
+.c10{background:#2f7bff;color:#2f7bff}.c50{background:#e8304a;color:#e8304a}.c100{background:#26222e;color:#26222e}.c500{background:#9b4dff;color:#9b4dff}
+.cbtn span{color:#fff}
+.timer{height:6px;background:#2a1838;margin:4px auto 6px;max-width:260px;box-shadow:0 0 0 2px #000}.timer i{display:block;height:100%;background:var(--gold);transition:width .9s linear}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(transparent 30%,rgba(13,8,18,.75) 55%)}
+.sheet[hidden],.modal[hidden],#panel[hidden],#top[hidden]{display:none}
+.menu{width:100%;max-width:440px;padding:0 18px calc(18px + env(safe-area-inset-bottom));text-align:center}
+.title{margin:0 0 4px;line-height:1.15}
+.title .u{display:block;font-size:min(7vw,26px);color:#ffd9f0;text-shadow:0 0 4px var(--pink),0 0 12px var(--pink),0 0 24px var(--pink),3px 3px 0 #000}
+.title .b{display:block;font-size:min(12.5vw,46px);color:#d9fdff;text-shadow:0 0 4px var(--cyan),0 0 14px var(--cyan),0 0 28px var(--cyan),4px 4px 0 #000;animation:flick 6s infinite}
+@keyframes flick{0%,92%,96%,100%{opacity:1}93%,95%{opacity:.35}}
+.tag{font-size:9px;color:var(--gold);margin:6px 0 12px;letter-spacing:1px}
+.who{font-size:10px;margin:0 0 10px;color:#c9b8e8}.who b{color:#fff;font-weight:400}.who button{color:var(--cyan);text-decoration:underline;font-size:10px;margin-left:6px}
+.fine{font-size:8px;line-height:1.7;color:#9c8bb8;margin-top:6px}
+.skip{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:9px;color:#9c8bb8;z-index:6;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(5,2,8,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:400px;max-height:88vh;overflow:auto;background:#1c1226;box-shadow:0 0 0 3px #000,inset 0 0 0 3px #4a3560;padding:20px 16px 12px;text-align:center}
+.card h2{font-size:15px;margin:0 0 14px;color:var(--gold);text-shadow:3px 3px 0 #000}
+.card p,.card li{font-size:9px;line-height:1.8;color:#e9dcff}
+.card ul{text-align:left;padding-left:18px;margin:0 0 10px}
+.card input{width:100%;font-size:18px;text-align:center;padding:12px;background:#0d0812;border:0;box-shadow:0 0 0 3px #000,inset 0 0 0 2px #4a3560;color:#fff;text-transform:uppercase;margin:4px 0 6px;outline:none}
+.err{color:#ff7a7a;font-size:9px;min-height:1.6em;line-height:1.6}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);z-index:30;background:#000;box-shadow:0 0 0 3px var(--gold);padding:10px 12px;font-size:9px;line-height:1.6;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="top" hidden>
+  <div class="chip"><img class="tube" alt="Sunscreen"><span id="stack">0</span></div>
+  <div style="display:flex;gap:8px"><div class="chip" id="code">SOLO</div><button class="chip" id="bMenu" aria-label="Menu">≡</button></div>
+</div>
+<div id="panel" hidden></div>
+
+<div class="skip" id="skip">TAP TO SKIP</div>
+<div class="sheet" id="menu" hidden><div class="menu">
+  <h1 class="title"><span class="u">UNDERGROUND</span><span class="b">BESTIE</span></h1>
+  <div class="tag">♠ INSIDERS ONLY · BLACKJACK ♥</div>
+  <div class="who" id="who"></div>
+  <button class="px wide" id="bSolo">PLAY SOLO</button>
+  <div style="display:flex;gap:6px"><button class="px pink" id="bCreate" style="flex:1">NEW TABLE</button><button class="px cyan" id="bJoin" style="flex:1">JOIN TABLE</button></div>
+  <button class="px dark wide" id="bRules">HOW TO PLAY</button>
+  <div class="fine">JUST FOR FUN · NO REAL MONEY<br>SUNSCREEN IS THE ONLY CURRENCY</div>
+</div></div>
+
+<div class="modal" id="mName" hidden><div class="card"><h2>WHO'S PLAYING?</h2><p>Pick a nickname for the table</p>
+  <form id="fName"><input id="iName" maxlength="12" autocomplete="off" placeholder="NICKNAME"><div class="err" id="eName"></div><button class="px wide">SIT DOWN</button></form></div></div>
+<div class="modal" id="mJoin" hidden><div class="card"><h2>JOIN TABLE</h2><p>Enter the 4-letter table code</p>
+  <form id="fJoin"><input id="iCode" maxlength="4" autocomplete="off" placeholder="ABCD"><div class="err" id="eJoin"></div><button class="px cyan wide">JOIN</button></form>
+  <button class="px dark wide" data-close>BACK</button></div></div>
+<div class="modal" id="mRules" hidden><div class="card"><h2>HOW TO PLAY</h2>
+  <ul>
+    <li>Beat Bestie by getting closer to 21 without going over.</li>
+    <li>Number cards count as shown, J Q K count 10, an Ace counts 1 or 11.</li>
+    <li><b>BLACKJACK</b> (Ace + a 10-card) pays 3 to 2.</li>
+    <li><b>HIT</b> takes a card. <b>STAND</b> keeps your hand.</li>
+    <li><b>DOUBLE</b>: double your bet, take exactly one more card.</li>
+    <li><b>SPLIT</b>: a pair becomes two hands, each with its own bet (up to 4 hands). Split Aces get one card each.</li>
+    <li><b>INSURANCE</b>: when Bestie shows an Ace, pay half your bet. It pays 2 to 1 if he has blackjack.</li>
+    <li>Bestie draws to 16 and stands on all 17s. 6-deck shoe.</li>
+    <li>Up to 5 players per table. Share the code with your crew.</li>
+  </ul>
+  <p style="color:var(--gold)">Just for fun. No real money: sunscreen is the only currency.</p>
+  <button class="px wide" data-close>GOT IT</button></div></div>
+<div class="modal" id="mSet" hidden><div class="card"><h2>MENU</h2>
+  <button class="px cyan wide" id="bShare">SHARE TABLE CODE</button>
+  <button class="px dark wide" id="bRules2">HOW TO PLAY</button>
+  <button class="px dark wide" id="bMute">SOUND: ON</button>
+  <button class="px red wide" id="bLeave">LEAVE TABLE</button>
+  <button class="px wide" data-close>BACK</button></div></div>
+
+<script>
+'use strict';
+/* ================= setup ================= */
+const FIREBASE = { apiKey: 'AIzaSyAEekiAug290z9I3eovu4tfOkTIYA6VW7A', projectId: 'bestie-crossing' };   // public web config; tables are guarded by Firestore rules
+const FS = FIREBASE.apiKey && FIREBASE.projectId ? `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents` : null;
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('bc_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('bc_' + k, JSON.stringify(v)); } catch {} },
+};
+const pid = store.get('pid') || (() => { const p = Math.random().toString(36).slice(2, 12); store.set('pid', p); return p; })();
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const rnd = (a, b) => a + Math.random() * (b - a);
+const TUBE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 34" shape-rendering="crispEdges"><rect x="3" y="5" width="16" height="21" fill="#ffd21f" stroke="#000" stroke-width="2"/><rect x="3" y="2" width="16" height="5" fill="#e0a800" stroke="#000" stroke-width="2"/><rect x="6" y="11" width="10" height="5" fill="#dd201c"/><rect x="6" y="25" width="10" height="7" fill="#fff" stroke="#000" stroke-width="2"/></svg>');
+document.querySelectorAll('.tube').forEach(i => i.src = TUBE);
+
+/* ================= blackjack engine (pure: works on a plain state object) ================= */
+const RANKS = 'A23456789TJQK', SUITS = 'shdc', MAXS = 5, BUYIN = 1000, SPOT = 500, TURN_MS = 45000;
+const cval = c => c[0] === 'A' ? 11 : 'TJQK'.includes(c[0]) ? 10 : +c[0];
+function total(cards) { let t = 0, a = 0; for (const c of cards) { t += cval(c); if (c[0] === 'A') a++; } while (t > 21 && a) { t -= 10; a--; } return { t, soft: a > 0 }; }
+const natural = h => h.cards.length === 2 && !h.split && total(h.cards).t === 21;
+function newShoe() {
+  const s = []; for (let d = 0; d < 6; d++) for (const r of RANKS) for (const u of SUITS) s.push(r + u);
+  for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+  return s;
+}
+const draw = st => (st.shoe.length || (st.shoe = newShoe()), st.shoe.pop());
+const blank = () => ({ v: 1, phase: 'bet', seats: Array(MAXS).fill(null), dealer: [], shoe: newShoe(), turn: null, round: 0, at: Date.now() });
+const seatOf = (st, p) => st.seats.findIndex(s => s && s.pid === p);
+
+function deal(st) {
+  const play = st.seats.map(s => !!(s && s.ready && s.bet >= 10 && s.bet <= s.stack));
+  if (!play.includes(true)) return false;
+  st.seats.forEach((s, i) => {
+    if (!s) return;
+    if (play[i]) { s.out = 0; s.stack -= s.bet; s.hands = [{ cards: [], bet: s.bet }]; s.ins = null; }
+    else { s.hands = []; if (++s.out >= 4) st.seats[i] = null; }   // sat out 4 hands in a row: free the seat
+    if (st.seats[i]) s.ready = false;
+  });
+  if (st.shoe.length < 78) st.shoe = newShoe();
+  st.dealer = []; st.round++; st.turn = null;
+  for (let k = 0; k < 2; k++) { st.seats.forEach(s => s && s.hands.length && s.hands[0].cards.push(draw(st))); st.dealer.push(draw(st)); }
+  if (st.dealer[0][0] === 'A') st.phase = 'insure'; else peek(st);
+}
+function peek(st) {
+  if (cval(st.dealer[0]) >= 10 && total(st.dealer).t === 21) return finish(st);   // dealer blackjack ends the hand at once
+  st.phase = 'play';
+  st.seats.forEach(s => s && s.hands.forEach(h => { if (natural(h)) h.done = true; }));
+  advance(st);
+}
+function advance(st) {
+  for (let i = 0; i < MAXS; i++) { const s = st.seats[i], j = s ? s.hands.findIndex(h => !h.done) : -1; if (j >= 0) { st.turn = { s: i, h: j }; return; } }
+  st.turn = null;
+  if (st.seats.some(s => s && s.hands.some(h => total(h.cards).t <= 21 && !natural(h)))) while (total(st.dealer).t < 17) st.dealer.push(draw(st));   // stands on soft 17
+  finish(st);
+}
+function finish(st) {
+  st.phase = 'done'; st.turn = null;
+  const d = total(st.dealer).t, dbj = st.dealer.length === 2 && d === 21;
+  st.seats.forEach(s => {
+    if (!s || !s.hands.length) return;
+    if (s.ins > 0 && dbj) s.stack += s.ins * 3;
+    for (const h of s.hands) {
+      const p = total(h.cards).t, bj = natural(h); let pay = 0, res;
+      if (dbj) { res = bj ? 'PUSH' : 'LOSE'; pay = bj ? h.bet : 0; }
+      else if (bj) { res = 'BLACKJACK'; pay = h.bet * 2.5; }
+      else if (p > 21) res = 'BUST';
+      else if (d > 21 || p > d) { res = 'WIN'; pay = h.bet * 2; }
+      else if (p === d) { res = 'PUSH'; pay = h.bet; }
+      else res = 'LOSE';
+      h.res = res; h.net = pay - h.bet; h.done = true; s.stack += pay;
+    }
+  });
+}
+function insured(st) { if (st.seats.every(s => !s || !s.hands.length || s.ins !== null)) peek(st); }
+function cur(st, p) { if (st.phase !== 'play' || !st.turn) return null; const s = st.seats[st.turn.s]; return s && s.pid === p ? { s, h: s.hands[st.turn.h] } : null; }
+const allReady = st => st.seats.every(s => !s || s.ready || s.stack < 10);
+// every action returns false when it is not allowed right now
+const A = {
+  join(st, p, name, stack) {
+    const i = seatOf(st, p); if (i >= 0) { st.seats[i].name = name; return; }
+    const e = st.seats.indexOf(null); if (e < 0) return 'full';
+    st.seats[e] = { pid: p, name, stack, bet: 0, ready: false, hands: [], ins: null, out: 0 };
+  },
+  leave(st, p) {
+    const i = seatOf(st, p); if (i < 0) return false;
+    st.seats[i] = null;
+    if (st.phase === 'play' && st.turn?.s === i) advance(st);
+    else if (st.phase === 'insure') insured(st);
+    else if (st.phase === 'bet' && st.seats.some(s => s && s.ready) && allReady(st)) deal(st);
+  },
+  ready(st, p, bet) {
+    const s = st.seats[seatOf(st, p)]; if (!s || st.phase !== 'bet' || !(bet >= 10 && bet <= s.stack && bet % 5 === 0)) return false;
+    s.bet = bet; s.ready = true; if (allReady(st)) deal(st);
+  },
+  dealNow(st, p) { const s = st.seats[seatOf(st, p)]; if (!s || st.phase !== 'bet' || !s.ready) return false; return deal(st); },
+  insure(st, p, yes) {
+    const s = st.seats[seatOf(st, p)]; if (!s || st.phase !== 'insure' || !s.hands.length || s.ins !== null) return false;
+    const cost = s.hands[0].bet / 2; if (yes && s.stack >= cost) { s.stack -= cost; s.ins = cost; } else s.ins = 0;
+    insured(st);
+  },
+  hit(st, p) { const c = cur(st, p); if (!c) return false; c.h.cards.push(draw(st)); if (total(c.h.cards).t >= 21) { c.h.done = true; advance(st); } },
+  stand(st, p) { const c = cur(st, p); if (!c) return false; c.h.done = true; advance(st); },
+  double(st, p) {
+    const c = cur(st, p); if (!c || c.h.cards.length !== 2 || c.s.stack < c.h.bet) return false;
+    c.s.stack -= c.h.bet; c.h.bet *= 2; c.h.dbl = true; c.h.cards.push(draw(st)); c.h.done = true; advance(st);
+  },
+  split(st, p) {
+    const c = cur(st, p); if (!c) return false; const h = c.h;
+    if (h.cards.length !== 2 || cval(h.cards[0]) !== cval(h.cards[1]) || c.s.hands.length >= 4 || c.s.stack < h.bet) return false;
+    c.s.stack -= h.bet; const aces = h.cards[0][0] === 'A', h2 = { cards: [h.cards.pop()], bet: h.bet, split: true };
+    h.split = true; h.cards.push(draw(st)); h2.cards.push(draw(st)); c.s.hands.splice(st.turn.h + 1, 0, h2);
+    for (const x of [h, h2]) if (aces || total(x.cards).t === 21) x.done = true;   // split aces get one card each
+    if (h.done) advance(st);
+  },
+  next(st) {
+    if (st.phase !== 'done') return false;
+    st.phase = 'bet'; st.dealer = []; st.turn = null;
+    st.seats.forEach(s => { if (s) { s.hands = []; s.ins = null; s.ready = false; } });
+  },
+  timeout(st) {   // anyone at the table may move an idle player along
+    if (Date.now() - st.at < TURN_MS) return false;
+    if (st.phase === 'play' && st.turn) { st.seats[st.turn.s].hands[st.turn.h].done = true; advance(st); }
+    else if (st.phase === 'insure') { st.seats.forEach(s => { if (s && s.hands.length && s.ins === null) s.ins = 0; }); insured(st); }
+    else return false;
+  },
+  spot(st, p) { const s = st.seats[seatOf(st, p)]; if (!s || s.stack >= 10 || s.hands.length) return false; s.stack += SPOT; },
+};
+// self-checks for the rules
+(() => {
+  const ok = (c, m) => console.assert(c, 'engine: ' + m);
+  ok(total(['As', 'Kd']).t === 21 && total(['As', 'Ad', '9c']).t === 21 && total(['Kc', 'Qd', '5h']).t === 25, 'totals');
+  const t = blank(); A.join(t, 'a', 'A', 1000); A.join(t, 'b', 'B', 1000);
+  // deal order: a, b, dealer, a, b, dealer
+  const pad = a => Array(100).fill('2c').concat(a);   // a big shoe so the deal doesn't reshuffle
+  t.shoe = pad(['3c', '9h', 'Ts', '7d', '8c', 'Kd', '6h']);   // popped from the end: a=6h, b=Kd, d=8c, a=7d, b=Ts, d=9h; next card 3c
+  A.ready(t, 'a', 100); ok(t.phase === 'bet', 'waits for everyone'); A.ready(t, 'b', 50);
+  ok(t.phase === 'play' && t.turn.s === 0 && t.seats[0].stack === 900, 'deal');
+  A.hit(t, 'b'); ok(t.seats[1].hands[0].cards.length === 2, 'not your turn');
+  A.double(t, 'a'); ok(t.seats[0].hands[0].bet === 200 && t.seats[0].hands[0].cards.length === 3 && t.turn.s === 1, 'double');
+  t.shoe = pad(['4c']); A.stand(t, 'b');
+  ok(t.phase === 'done' && total(t.dealer).t === 17, 'dealer draws to 17');
+  ok(t.seats[0].hands[0].res === 'LOSE' && t.seats[0].stack === 800, 'a 16 loses to 17');
+  ok(t.seats[1].hands[0].res === 'WIN' && t.seats[1].stack === 1050, 'b 20 wins');
+  const s = blank(); A.join(s, 'a', 'A', 1000); s.shoe = pad(['5c', '9d', '7h', '8c', '6d', '8s']);   // a=8s, d=6d, a=8c, d=7h
+  A.ready(s, 'a', 100); A.split(s, 'a'); ok(s.seats[0].hands.length === 2 && s.seats[0].stack === 800, 'split');
+  const b = blank(); A.join(b, 'a', 'A', 1000);
+  b.shoe = pad(['5c', 'Kd', '9h', 'Ks', '2d', 'As']); A.ready(b, 'a', 100);   // a=As+Ks, dealer 2d+9h
+  ok(b.phase === 'done' && b.seats[0].hands[0].res === 'BLACKJACK' && b.seats[0].stack === 1150, 'blackjack pays 3:2');
+  const n = blank(); A.join(n, 'a', 'A', 1000); n.shoe = pad(['Kd', '9h', 'Ac', '7s']);   // a=7s, d=Ac, a=9h, d=Kd
+  A.ready(n, 'a', 100); ok(n.phase === 'insure', 'insurance offered on an ace'); A.insure(n, 'a', true);
+  ok(n.phase === 'done' && n.seats[0].stack === 1000, 'insurance covers a dealer blackjack');
+})();
+
+/* ================= network (Firestore REST, optimistic locking on updateTime) ================= */
+let st = null, net = null, busy = false, leaving = false, myBet = store.get('ublast', 50);
+const DOC = c => `${FS}/tables/${c}`;
+async function fsGet(code) {
+  const r = await fetch(`${DOC(code)}?key=${FIREBASE.apiKey}`);
+  if (r.status === 404) return null; if (!r.ok) throw r.status;
+  const j = await r.json(); return { st: JSON.parse(j.fields.s.stringValue), ut: j.updateTime };
+}
+const body = s => JSON.stringify({ fields: { s: { stringValue: JSON.stringify(s) }, t: { integerValue: String(Date.now()) } } });
+async function fsCreate(code, s) {
+  const r = await fetch(`${FS}/tables?documentId=${code}&key=${FIREBASE.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body(s) });
+  if (!r.ok) throw r.status; return (await r.json()).updateTime;
+}
+async function fsPut(code, s, ut) {
+  const r = await fetch(`${DOC(code)}?key=${FIREBASE.apiKey}&currentDocument.updateTime=${encodeURIComponent(ut)}&updateMask.fieldPaths=s&updateMask.fieldPaths=t`,
+    { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: body(s) });
+  if (!r.ok) throw r.status; return (await r.json()).updateTime;
+}
+// apply an action to the latest table state; on a write conflict, reload and try again
+async function act(fn) {
+  if (busy) return false; busy = true; ui();
+  try {
+    for (let i = 0; i < 6; i++) {
+      const s = JSON.parse(JSON.stringify(st)), r = fn(s);
+      if (r === false || r === 'full') return r;
+      s.at = Date.now();
+      if (!net) { setState(s); return true; }
+      try { net.ut = await fsPut(net.code, s, net.ut); setState(s); return true; }
+      catch (e) {
+        if (e === 403) { toast('Online tables are locked. Ask the owner to update the Firebase rules.'); return false; }
+        const d = await fsGet(net.code).catch(() => null); if (!d) { toast('Lost the table. Check your connection.'); return false; }
+        net.ut = d.ut; setState(d.st);
+      }
+    }
+    toast('The table is busy. Try again.'); return false;
+  } finally { busy = false; ui(); }
+}
+async function pull() {
+  if (!net || busy || document.hidden) return;
+  try {
+    const d = await fsGet(net.code); if (!net || busy) return;
+    if (!d) { toast('This table was closed.'); return toMenu(); }
+    if (d.ut !== net.ut) { net.ut = d.ut; setState(d.st); }
+  } catch {}
+  if (st && (st.phase === 'play' || st.phase === 'insure') && Date.now() - st.at > TURN_MS + 1500) act(s => A.timeout(s));
+}
+setInterval(pull, 1200);   // ~1 read a second per player keeps a full table inside Firebase's free daily reads for a few hours
+
+function setState(s) {
+  const prev = st; st = s;
+  const i = seatOf(st, pid);
+  if (i < 0 && net && prev && seatOf(prev, pid) >= 0) { if (!leaving) toast('You left the table (sat out too many hands).'); return toMenu(); }
+  if (i >= 0) store.set('ubstack', st.seats[i].stack);
+  if (prev && st.round !== prev.round) { seen.clear(); played.clear(); shownRes = false; }
+  const myTurn = st.turn && st.turn.s === i, wasMine = prev?.turn && prev.turn.s === seatOf(prev, pid);
+  if (myTurn && !wasMine && net) { sfx.turn(); try { navigator.vibrate?.(60); } catch {} }
+  ui();
+}
+
+/* ================= sound ================= */
+let ac = null, muted = store.get('ubmute', false);
+function tone(f, d, type = 'square', v = .05, f2) {
+  if (muted || !ac) return; const t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d);
+}
+function noise(d, v = .05, fc = 2000, fc2) {
+  if (muted || !ac) return; const t = ac.currentTime, n = Math.ceil(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gn = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.setValueAtTime(fc, t);
+  if (fc2) f.frequency.exponentialRampToValueAtTime(fc2, t + d);
+  gn.gain.setValueAtTime(.0001, t); gn.gain.exponentialRampToValueAtTime(v, t + Math.min(.05, d / 3)); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(f).connect(gn).connect(ac.destination); s.start(t);
+}
+const arp = (ns, step = 80, type = 'square', v = .04) => ns.forEach((f, i) => setTimeout(() => tone(f, .14, type, v), i * step));
+const sfx = {
+  card: () => noise(.06, .08, 3500), chip: () => { tone(2200, .04, 'square', .025); setTimeout(() => tone(2900, .03, 'square', .02), 35); },
+  click: () => tone(660, .04, 'square', .03), turn: () => arp([660, 880], 90),
+  lighter: () => { noise(.03, .12, 6000); setTimeout(() => noise(.5, .03, 1400), 60); },
+  inhale: () => noise(.9, .02, 700, 1300), exhale: () => noise(1.3, .035, 1300, 300),
+  win: () => arp([523, 659, 784, 1047]), bj: () => arp([523, 659, 784, 1047, 1319, 1568], 70),
+  lose: () => tone(240, .35, 'triangle', .07, 110), push: () => tone(440, .2, 'triangle', .05),
+};
+function unlock() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch {} }
+
+/* ================= pixel drawing ================= */
+const cv = $('cv'), W = 180; let g = cv.getContext('2d');
+let H = 320, scale = 2, panelH = 75;
+const FONT = {
+  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011',
+  H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101',
+  O: '010101101101010', P: '110101110100100', Q: '010101101110011', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111',
+  V: '101101101101010', W: '101101111111101', X: '101101010101101', Y: '101101010010010', Z: '111001010100111',
+  0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110', 4: '101101111001001', 5: '111100110001110',
+  6: '011100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001110',
+  ' ': '000000000000000', '.': '000000000000010', '!': '010010010000010', '-': '000000111000000', ':': '000010000010000', '/': '001001010100100',
+  '+': '000010111010000', '?': '110001010000010', "'": '010010000000000', '#': '101111101111101', ',': '000000000010100', '~': '010111101111111',
+};
+function txt(s, x, y, col, k = 1, al = 'l') {
+  s = String(s).toUpperCase(); const w = s.length * 4 * k - k;
+  if (al === 'c') x -= w / 2; else if (al === 'r') x -= w;
+  x = Math.round(x); y = Math.round(y); g.fillStyle = col;
+  for (const ch of s) { const f = FONT[ch] || FONT['?']; for (let i = 0; i < 15; i++) if (f[i] === '1') g.fillRect(x + (i % 3) * k, y + (i / 3 | 0) * k, k, k); x += 4 * k; }
+  return w;
+}
+const txs = (s, x, y, col, k = 1, al = 'l') => { txt(s, x + k, y + k, '#000', k, al); return txt(s, x, y, col, k, al); };
+const SUIT = { s: '0010001110111110010001110', h: '0101011111111110111000100', d: '0010001110111110111000100', c: '0111001110111111111100100' };
+function suit(u, x, y, col, k = 1) { g.fillStyle = col; const f = SUIT[u]; for (let i = 0; i < 25; i++) if (f[i] === '1') g.fillRect(x + (i % 5) * k, y + (i / 5 | 0) * k, k, k); }
+function cardAt(c, x, y, big, back) {
+  const w = big ? 15 : 10, h = big ? 21 : 14; x = Math.round(x); y = Math.round(y);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 1, y + h, w - 1, 1); g.fillRect(x + w, y + 2, 1, h - 2);
+  g.fillStyle = '#000'; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2);
+  if (back) {
+    g.fillStyle = '#9e1238'; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillStyle = '#e8445e';
+    for (let i = 0; i < w - 4; i++) for (let j = 0; j < h - 4; j++) if ((i + j) % 3 === 0) g.fillRect(x + 2 + i, y + 2 + j, 1, 1);
+    return;
+  }
+  g.fillStyle = '#f4efe2'; g.fillRect(x + 1, y + 1, w - 2, h - 2); g.fillStyle = '#d8cfbb'; g.fillRect(x + 1, y + h - 2, w - 2, 1);
+  const col = 'hd'.includes(c[1]) ? '#d7263d' : '#17121f';
+  txt(c[0] === 'T' ? '10' : c[0], x + 2, y + 2, col);
+  if (big) suit(c[1], x + 3, y + 9, col, 2); else suit(c[1], x + 3, y + 8, col);
+}
+const CHIPC = [[500, '#9b4dff'], [100, '#26222e'], [50, '#e8304a'], [10, '#2f7bff'], [5, '#f2f2f2']];
+function chips(amt, x, y) {   // a little stack of chips, bottom at y
+  const out = []; for (const [v, c] of CHIPC) while (amt >= v && out.length < 7) { out.push(c); amt -= v; }
+  out.forEach((c, i) => { const yy = Math.round(y - i * 2); g.fillStyle = '#000'; g.fillRect(x - 3, yy - 2, 7, 3); g.fillRect(x - 4, yy - 1, 9, 1);
+    g.fillStyle = c; g.fillRect(x - 3, yy - 1, 7, 1); g.fillStyle = '#fff'; g.fillRect(x - 2, yy - 1, 1, 1); g.fillRect(x + 2, yy - 1, 1, 1); });
+}
+function pill(s, x, y, col = '#fff', bg = '#000') { const w = s.length * 4 + 3; g.fillStyle = bg; g.fillRect(Math.round(x - w / 2), y - 1, w, 7); txt(s, x + .5, y, col, 1, 'c'); }
+
+/* ================= the room ================= */
+let bg = null, bgKey = '';
+function L() {   // layout in canvas pixels
+  const Hs = H - panelH, rail = Math.round(Math.max(64, Math.min(92, Hs * .27)));
+  const meY = Hs - 44, mid = rail + (meY - rail) * .55;
+  return { Hs, rail, dy: rail + 9, meY, shoe: { x: 152, y: rail + 7 },
+    pos: [{ x: 19, y: mid - 14 }, { x: 50, y: mid + 14 }, { x: 90, y: meY }, { x: 130, y: mid + 14 }, { x: 161, y: mid - 14 }] };
+}
+function paintRoom() {
+  const l = L(), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#120a18'; x.fillRect(0, 0, W, H);
+  for (let r = 0; r * 6 < l.rail; r++) for (let b = -1; b * 14 < W; b++) {   // bricks
+    const bx = b * 14 + (r % 2) * 7, v = (r * 7 + b * 13) % 5;
+    x.fillStyle = ['#2b1628', '#301a2d', '#271424', '#2e1830', '#341b2f'][v]; x.fillRect(bx + 1, r * 6 + 1, 12, 4);
+  }
+  // framed house-rules sign and exit sign
+  x.fillStyle = '#000'; x.fillRect(5, 22, 34, 22); x.fillStyle = '#c9a24a'; x.fillRect(6, 23, 32, 20); x.fillStyle = '#1a1220'; x.fillRect(8, 25, 28, 16);
+  x.fillStyle = '#0a3a20'; x.fillRect(146, 24, 26, 9); x.fillStyle = '#000'; x.strokeStyle = '#000';
+  // table felt
+  x.fillStyle = '#0d5a33'; x.fillRect(0, l.rail, W, H - l.rail);
+  for (let i = 0; i < 900; i++) { x.fillStyle = Math.random() < .5 ? '#0b5130' : '#106338'; x.fillRect(Math.random() * W | 0, l.rail + Math.random() * (H - l.rail) | 0, 1, 1); }
+  const grd = x.createRadialGradient(W / 2, l.rail + 70, 20, W / 2, l.rail + 70, 170); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,.55)');
+  x.fillStyle = grd; x.fillRect(0, l.rail, W, H - l.rail);
+  // betting arc and seat circles
+  x.strokeStyle = 'rgba(255,204,51,.45)'; x.lineWidth = 1; x.setLineDash([2, 2]); x.beginPath(); x.ellipse(W / 2, l.rail - 10, 100, l.meY - l.rail - 4, 0, .15, Math.PI - .15); x.stroke(); x.setLineDash([]);
+  // wooden rail on the dealer side with a chip tray
+  x.fillStyle = '#000'; x.fillRect(0, l.rail - 6, W, 8); x.fillStyle = '#6b3a1f'; x.fillRect(0, l.rail - 5, W, 5); x.fillStyle = '#9a5a2e'; x.fillRect(0, l.rail - 5, W, 1); x.fillStyle = '#3d1f10'; x.fillRect(0, l.rail - 1, W, 1);
+  x.fillStyle = '#000'; x.fillRect(58, l.rail, 64, 6); x.fillStyle = '#2a1a12'; x.fillRect(59, l.rail, 62, 5);
+  ['#9b4dff', '#26222e', '#e8304a', '#2f7bff', '#3ee07a', '#f2f2f2', '#9b4dff', '#e8304a'].forEach((cc, i) => { x.fillStyle = cc; x.fillRect(60 + i * 7.6 | 0, l.rail + 1, 6, 3); x.fillStyle = 'rgba(255,255,255,.4)'; x.fillRect(60 + i * 7.6 | 0, l.rail + 1, 6, 1); });
+  // shoe and ashtray
+  x.fillStyle = '#000'; x.fillRect(l.shoe.x - 2, l.shoe.y - 3, 22, 17); x.fillStyle = '#3a2a1e'; x.fillRect(l.shoe.x - 1, l.shoe.y - 2, 20, 15); x.fillStyle = '#9e1238'; x.fillRect(l.shoe.x + 1, l.shoe.y, 13, 11);
+  x.fillStyle = '#000'; x.fillRect(14, l.rail + 5, 16, 7); x.fillStyle = '#6f7a86'; x.fillRect(15, l.rail + 6, 14, 5); x.fillStyle = '#3a4048'; x.fillRect(17, l.rail + 7, 10, 3);
+  x.fillStyle = '#e9e2d0'; x.fillRect(18, l.rail + 8, 4, 1); x.fillRect(23, l.rail + 7, 1, 3); x.fillStyle = '#d98a3a'; x.fillRect(18, l.rail + 8, 1, 1);
+  bg = c; bgKey = `${W}x${H}:${panelH | 0}`;
+  // text needs the font helper, which draws on g: paint it onto the cached canvas by swapping contexts
+  const keep = g; gSwap(x);
+  txt('HOUSE', 22, 27, '#ffcc33', 1, 'c'); txt('RULES', 22, 33, '#ffcc33', 1, 'c'); txt('~ ONLY', 22, 39, '#ff7ac8', 1, 'c');
+  txt('EXIT', 159, 26, '#5dff8f', 1, 'c');
+  const fy = l.dy + 28;
+  txt('BLACKJACK PAYS 3 TO 2', W / 2, fy, '#ffcc33', 1, 'c');
+  txt('DEALER STANDS ON SOFT 17', W / 2, fy + 8, 'rgba(255,240,200,.65)', 1, 'c');
+  txt('INSURANCE PAYS 2 TO 1', W / 2, fy + 15, 'rgba(255,240,200,.65)', 1, 'c');
+  gSwap(keep);
+}
+let gSwap = ctx => { g = ctx; };   // the font helpers draw on whatever g is
+
+/* ================= bestie the dealer ================= */
+const IMG = new Image(); IMG.src = '../game/img/bestie_aiken.png';
+let spr = null; const SW = 44, SH = Math.round(44 * 213 / 220);
+IMG.onload = () => {   // shrink to a crisp pixel sprite with hard edges
+  const c = document.createElement('canvas'); c.width = SW; c.height = SH; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(IMG, 0, 0, SW, SH);
+  try { const d = x.getImageData(0, 0, SW, SH); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0; x.putImageData(d, 0, 0); } catch {}   // soft edges if the browser blocks pixel access
+  spr = c;
+};
+const parts = [];
+function puff(x, y, n, big) {
+  for (let i = 0; i < n; i++) parts.push({ x: x + rnd(-1, 1), y: y + rnd(-1, 1), vx: big ? rnd(8, 16) : rnd(-3, 3), vy: -rnd(big ? 5 : 3, big ? 11 : 6), s: big ? rnd(1, 3) : 1, gr: big ? rnd(2, 4) : rnd(.6, 1.4), life: 0, max: big ? rnd(1.8, 3) : rnd(1.6, 2.6), a: big ? .32 : .35 });
+}
+const intro = { t: 0, done: false };
+const smk = { t: -1, next: 6, wisp: 0 };
+function bestiePose(now) {
+  const l = L(), cx = W / 2, sit = l.rail - 38;
+  if (intro.done) return { x: cx, y: sit, rot: 0, seated: true };
+  const t = intro.t;
+  if (t < 2.4) { const k = t / 2.4, x = W + 26 + (cx - W - 26) * (1 - (1 - k) * (1 - k)); return { x, y: sit - 12 - Math.abs(Math.sin(t * 9)) * 3, rot: Math.sin(t * 9) * .08, seated: false }; }
+  if (t < 2.9) { const k = (t - 2.4) / .5; return { x: cx, y: sit - 12 + 12 * k * k, rot: 0, seated: false }; }
+  return { x: cx, y: sit, rot: 0, seated: true };
+}
+function smokeStep(dt, pose) {
+  if (!pose.seated) return;
+  if (!intro.done && intro.t > 2.9 && smk.t < 0 && !smk.lit) { smk.lit = true; smk.t = 0; smk.first = true; sfx.lighter(); }
+  if (smk.t < 0) { smk.next -= dt; if (smk.next <= 0 && intro.done) smk.t = 0; }
+  else {
+    const before = smk.t; smk.t += dt;
+    const lift = smk.first ? 1.1 : .45;
+    if (before < lift && smk.t >= lift) sfx.inhale();
+    if (before < lift + 1.5 && smk.t >= lift + 1.5) { sfx.exhale(); smk.blow = 1.2; }
+    if (smk.t > lift + 3.2) { smk.t = -1; smk.first = false; smk.next = rnd(7, 18); }   // next drag at a random moment
+  }
+  if (smk.blow > 0) { smk.blow -= dt; const m = mouth(pose); if (Math.random() < .6) puff(m.x + 7, m.y - 1, 1, true); }   // blown out sideways so his face stays visible
+}
+const mouth = p => ({ x: Math.round(p.x - SW / 2 + SW * .53), y: Math.round(p.y + SH * .64) });
+const hand = p => ({ x: Math.round(p.x - SW / 2 + SW * .7), y: Math.round(p.y + SH * .78) });
+function cigPos(pose, now) {   // where the cigarette is: resting in his hand, or at his mouth for a drag
+  if (!smk.lit) return null;
+  const m = mouth(pose), h = hand(pose), lift = smk.first ? 1.1 : .45;
+  let k = 0, glow = 0; const t = smk.t;
+  if (t >= 0) {
+    if (t < lift) k = smk.first ? 1 : t / lift;
+    else if (t < lift + 1.1) { k = 1; glow = .6 + .4 * Math.sin(now * 18); }
+    else if (t < lift + 1.5) k = 1 - (t - lift - 1.1) / .4;
+  }
+  return { x: Math.round(h.x + (m.x + 1 - h.x) * k), y: Math.round(h.y + (m.y - h.y) * k), up: k < .5, glow, lighter: smk.first && t >= 0 && t < 1.1 };
+}
+function drawDealer(now, dt) {
+  const l = L(), p = bestiePose(now);
+  // chair back
+  g.fillStyle = '#000'; g.fillRect(W / 2 - 19, l.rail - 34, 38, 30); g.fillStyle = '#7a1630'; g.fillRect(W / 2 - 18, l.rail - 33, 36, 28);
+  g.fillStyle = '#9c2342'; g.fillRect(W / 2 - 16, l.rail - 31, 32, 3); g.fillStyle = '#ffcc33'; for (let i = 0; i < 5; i++) g.fillRect(W / 2 - 14 + i * 7, l.rail - 26, 1, 1);
+  if (spr) {
+    const breathe = smk.t >= 0 && smk.t < (smk.first ? 2.6 : 1.95) ? 1 : 0;
+    g.save(); g.translate(Math.round(p.x), Math.round(p.y + SH)); g.rotate(p.rot); g.drawImage(spr, -SW / 2, -SH - breathe, SW, SH + breathe); g.restore();
+    if (p.seated) { const b = { x: Math.round(p.x), y: Math.round(p.y + SH * .72) };   // dealer bow tie
+      g.fillStyle = '#000'; g.fillRect(b.x - 5, b.y - 2, 11, 5); g.fillStyle = '#e8304a'; g.fillRect(b.x - 4, b.y - 1, 3, 3); g.fillRect(b.x + 2, b.y - 1, 3, 3); g.fillStyle = '#ff7a8a'; g.fillRect(b.x - 1, b.y, 3, 1); }
+  }
+  g.drawImage(bg, 0, l.rail - 6, W, 12, 0, l.rail - 6, W, 12);   // the table rail sits in front of him
+  smokeStep(dt, p);
+  const c = cigPos(p, now);
+  if (c) {
+    g.fillStyle = '#000'; g.fillRect(c.x - 1, c.y - 1, 9, 3);
+    g.fillStyle = '#d98a3a'; g.fillRect(c.x, c.y, 2, 1); g.fillStyle = '#f4f1ea'; g.fillRect(c.x + 2, c.y, 5, 1);
+    g.fillStyle = c.glow ? `rgb(255,${120 + 80 * c.glow | 0},40)` : '#c4472a'; g.fillRect(c.x + 7, c.y, 1, 1);
+    if (c.glow) { g.fillStyle = `rgba(255,140,40,${.35 * c.glow})`; g.fillRect(c.x + 6, c.y - 1, 3, 3); }
+    if (c.lighter) { g.fillStyle = '#5a6af0'; g.fillRect(c.x + 8, c.y + 2, 3, 5); const f = Math.random(); g.fillStyle = f < .5 ? '#ffcc33' : '#ff7a2a'; g.fillRect(c.x + 8, c.y - 1, 2, 3); g.fillStyle = '#fff6c0'; g.fillRect(c.x + 8, c.y, 1, 1); }
+    smk.wisp -= dt; if (smk.wisp <= 0) { smk.wisp = .2; puff(c.x + 8, c.y - 1, 1, false); }
+  }
+}
+function drawSmoke(dt) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const q = parts[i]; q.life += dt; if (q.life > q.max) { parts.splice(i, 1); continue; }
+    q.x += (q.vx + Math.sin(q.life * 2 + i) * 2) * dt; q.y += q.vy * dt; q.vy *= .99; q.s += q.gr * dt;
+    const a = q.a * (1 - q.life / q.max), s = Math.max(1, Math.round(q.s));
+    g.fillStyle = `rgba(205,198,215,${a.toFixed(3)})`; g.fillRect(Math.round(q.x - s / 2), Math.round(q.y - s / 2), s, s);
+  }
+}
+function drawSigns(now) {
+  const on = !(Math.floor(now * 7) % 37 === 0), y = 6, sign = !st;   // at the table the top bar sits where the sign is
+  const glow = (s, x, col, al) => { g.globalAlpha = .25; for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) txt(s, x + dx, y + dy, col, 1, al); g.globalAlpha = 1; };
+  if (sign) {
+    if (on) glow('UNDERGROUND', W / 2 - 14, '#ff3fa4', 'c');
+    txt('UNDERGROUND', W / 2 - 14, y, on ? '#ffd9f0' : '#5a2a44', 1, 'c');
+    glow('BESTIE', W / 2 + 32, '#3ff0ff', 'c'); txt('BESTIE', W / 2 + 32, y, '#d9fdff', 1, 'c');
+    suit('s', W / 2 - 46, y, on ? '#ff3fa4' : '#5a2a44'); suit('h', W / 2 + 50, y, '#3ff0ff');
+  }
+  // pendant lamps with light cones on the felt
+  const l = L();
+  for (const lx of [44, 136]) {
+    g.fillStyle = '#000'; g.fillRect(lx, 0, 1, 16); g.fillRect(lx - 6, 16, 13, 4); g.fillStyle = '#3a2a1e'; g.fillRect(lx - 5, 16, 11, 3); g.fillStyle = '#fff1b0'; g.fillRect(lx - 3, 19, 7, 1);
+    g.globalAlpha = .06 + .01 * Math.sin(now * 3 + lx); g.fillStyle = '#ffe9a0'; g.beginPath(); g.moveTo(lx - 3, 20); g.lineTo(lx + 4, 20); g.lineTo(lx + 34, l.Hs); g.lineTo(lx - 33, l.Hs); g.fill(); g.globalAlpha = 1;
+  }
+}
+
+/* ================= cards on the table ================= */
+const seen = new Map(), played = new Set(); let lastAt = 0, shownRes = false;
+function when(key, now, stagger) { let t = seen.get(key); if (t == null) { t = Math.max(now, lastAt + stagger); lastAt = t; seen.set(key, t); } return t; }
+function flyCard(key, c, x, y, big, now, stagger = .14, back = false) {
+  const l = L(), t0 = when(key, now, stagger);
+  if (now < t0) return false;
+  const k = Math.min(1, (now - t0) / .22), e = 1 - (1 - k) * (1 - k);
+  if (!played.has(key)) { played.add(key); sfx.card(); }
+  cardAt(c, l.shoe.x + (x - l.shoe.x) * e, l.shoe.y + (y - l.shoe.y) * e, big, back);
+  return true;
+}
+const resCol = { WIN: '#5dff8f', BLACKJACK: '#ffcc33', PUSH: '#cfc6e0', LOSE: '#ff6b6b', BUST: '#ff6b6b' };
+function handLabel(h, reveal) { const { t, soft } = total(h.cards); return soft && t < 21 && h.cards.length && !(reveal && h.res) ? `${t - 10}/${t}` : String(t); }
+function drawTable(now) {
+  if (!st) return;
+  const l = L(), me = seatOf(st, pid), r = st.round, hole = st.phase !== 'done';
+  // dealer
+  const n = st.dealer.length, dw = 15 + 10 * (n - 1);
+  st.dealer.forEach((c, i) => {
+    const x = W / 2 - dw / 2 + i * 10, y = l.dy;
+    if (i === 1) {
+      if (hole) flyCard(`${r}:d1`, c, x, y, true, now, .14, true);
+      else { const up = when(`${r}:d1u`, now, .5); if (!seen.has(`${r}:d1`)) seen.set(`${r}:d1`, 0); if (now < up) cardAt(c, x, y, true, true); else { if (!played.has(`${r}:d1u`)) { played.add(`${r}:d1u`); sfx.card(); } cardAt(c, x, y, true, false); } }
+    } else flyCard(`${r}:d${i}`, c, x, y, true, now, i > 1 ? .6 : .14);
+  });
+  const settled = now >= lastAt + .35;
+  if (n && (hole || settled)) { const tot = total(hole ? [st.dealer[0]] : st.dealer).t; pill(String(tot), W / 2 - dw / 2 - 9, l.dy + 7, tot > 21 ? '#ff6b6b' : '#fff'); }
+  // seats, rotated so that you sit in the middle
+  for (let i = 0; i < MAXS; i++) {
+    const s = st.seats[i], slot = me < 0 ? i : (i - me + 2 + MAXS) % MAXS, p = l.pos[slot], mine = i === me;
+    if (!s) { if (net) { g.strokeStyle = 'rgba(255,204,51,.25)'; g.strokeRect(p.x - 6.5, p.y + 1.5, 13, 13); txt('OPEN', p.x, p.y + 17, 'rgba(255,240,200,.3)', 1, 'c'); } continue; }
+    const big = mine, cw = big ? 15 : 10, step = big ? 8 : 5, gap = big ? 6 : 3;
+    const turn = st.turn && st.turn.s === i;
+    if (!mine || net) {
+      const nm = s.name.slice(0, mine ? 12 : 8), ny = s.hands.length || mine ? p.y - 16 : p.y - 8;   // above the score label
+      if (turn && Math.floor(now * 3) % 2) pill(nm, p.x, ny, '#000', '#ffcc33'); else txs(nm, p.x, ny, turn ? '#ffcc33' : mine ? '#3ff0ff' : '#e9dcff', 1, 'c');
+    }
+    if (!s.hands.length) {   // between hands: show the bet that is placed (or being placed)
+      const bet = mine && st.phase === 'bet' ? myBet : s.ready ? s.bet : 0;
+      if (bet) { chips(bet, p.x, p.y + (big ? 14 : 9)); txs('~' + fmt(bet), p.x, p.y + (big ? 18 : 12), '#ffcc33', 1, 'c'); }
+      if (s.ready && st.phase === 'bet' && !mine) txt('READY', p.x, p.y + 19, '#5dff8f', 1, 'c');
+      continue;
+    }
+    const widths = s.hands.map(h => cw + step * (h.cards.length - 1)), tw = widths.reduce((a, b) => a + b, 0) + gap * (s.hands.length - 1);
+    let hx = p.x - tw / 2;
+    s.hands.forEach((h, j) => {
+      const hy = p.y, sx = hx;   // split hands sit side by side
+      let shown = 0; h.cards.forEach((c, k) => { if (flyCard(`${r}:${i}:${j}:${k}`, c, sx + k * step, hy, big, now)) shown++; });
+      const cx = sx + widths[j] / 2;
+      if (shown === h.cards.length) {
+        if (h.res && settled && st.phase === 'done') { const lbl = h.res === 'BLACKJACK' ? 'BJ!' : h.res; pill(lbl, cx, hy - 8, '#000', resCol[h.res]); if (mine && h.net) txs((h.net > 0 ? '+' : '-') + fmt(Math.abs(h.net)), cx, hy + (big ? 23 : 16), h.net > 0 ? '#5dff8f' : '#ff6b6b', 1, 'c'); }
+        else { const lb = natural(h) ? 'BJ' : handLabel(h); pill(lb, cx, hy - 8, total(h.cards).t > 21 ? '#ff6b6b' : '#fff'); }
+      }
+      if (!(h.res && settled && st.phase === 'done')) { chips(h.bet, cx, hy + (big ? 29 : 20)); if (big) txs('~' + fmt(h.bet) + (h.dbl ? ' X2' : ''), cx, hy + 31, '#ffcc33', 1, 'c'); }
+      if (turn && st.turn.h === j && Math.floor(now * 4) % 2) { g.fillStyle = '#ffcc33'; g.fillRect(Math.round(cx) - 2, hy - 13, 5, 1); g.fillRect(Math.round(cx) - 1, hy - 12, 3, 1); g.fillRect(Math.round(cx), hy - 11, 1, 1); }
+      hx += widths[j] + gap;
+    });
+    if (s.ins > 0 && st.phase !== 'done') txt('INS ~' + s.ins, p.x, p.y - (big ? 22 : 15), '#3ff0ff', 1, 'c');
+  }
+  if (st.phase === 'done' && settled && !shownRes) { shownRes = true; resultSound(); ui(); }
+}
+function myNet() {
+  const s = st && st.seats[seatOf(st, pid)]; if (!s || !s.hands.length || st.phase !== 'done') return null;
+  const dbj = st.dealer.length === 2 && total(st.dealer).t === 21;
+  return s.hands.reduce((a, h) => a + (h.net || 0), 0) + (s.ins > 0 ? (dbj ? s.ins * 2 : -s.ins) : 0);
+}
+function resultSound() {
+  const s = st.seats[seatOf(st, pid)], v = myNet(); if (v == null) return;
+  if (s.hands.some(h => h.res === 'BLACKJACK')) sfx.bj(); else if (v > 0) sfx.win(); else if (v < 0) sfx.lose(); else sfx.push();
+}
+
+/* ================= loop ================= */
+let lastT = performance.now();
+function frame(t) {
+  const now = t / 1000, dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (!intro.done) { intro.t += dt; if (intro.t > 5.2) endIntro(); }
+  const ph = $('panel').hidden ? 0 : $('panel').offsetHeight / scale; if (Math.abs(ph - panelH) > .5) panelH = ph;
+  if (!bg || bgKey !== `${W}x${H}:${panelH | 0}`) paintRoom();
+  g.imageSmoothingEnabled = false;
+  g.drawImage(bg, 0, 0);
+  drawSigns(now);
+  drawDealer(now, dt);
+  drawTable(now);
+  drawSmoke(dt);
+  if (net && st) { const left = Math.max(0, TURN_MS - (Date.now() - st.at)); const tb = $('tbar'); if (tb) tb.style.width = (left / TURN_MS * 100) + '%'; }
+  requestAnimationFrame(frame);
+}
+function resize() { scale = innerWidth / W; H = Math.round(innerHeight / scale); cv.width = W; cv.height = H; bg = null; }
+addEventListener('resize', resize); resize(); requestAnimationFrame(frame);
+
+/* ================= screens and controls ================= */
+function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 3200); }
+function modal(id) { document.querySelectorAll('.modal').forEach(m => m.hidden = m.id !== id); }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { sfx.click(); modal(null); });
+function endIntro() { if (intro.done) return; intro.done = true; smk.lit = true; smk.t = -1; smk.next = rnd(5, 10); $('skip').hidden = true; if (!st) showMenu(); }
+addEventListener('pointerdown', () => { unlock(); if (!intro.done) endIntro(); }, { capture: true });
+function showMenu() {
+  $('menu').hidden = false; $('panel').hidden = true; $('top').hidden = true;
+  const n = store.get('name'); $('who').innerHTML = n ? `PLAYING AS <b>${esc(n)}</b><button id="rename">CHANGE</button>` : '';
+  if (n) $('rename').onclick = () => askName(null);
+  const t = new URLSearchParams(location.search).get('t'); if (t && !showMenu.once) { showMenu.once = true; $('iCode').value = t.toUpperCase().slice(0, 4); openJoin(); }
+}
+let afterName = null;
+function askName(then) { afterName = then; modal('mName'); $('iName').value = store.get('name', ''); $('eName').textContent = ''; setTimeout(() => $('iName').focus(), 50); }
+$('fName').onsubmit = e => {
+  e.preventDefault(); const v = $('iName').value.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  if (!v) { $('eName').textContent = 'TYPE A NICKNAME FIRST'; return; }
+  store.set('name', v); modal(null); showMenu(); const f = afterName; afterName = null; f && f();
+};
+const named = f => () => { sfx.click(); store.get('name') ? f() : askName(f); };
+function enterTable() {
+  $('menu').hidden = true; $('panel').hidden = false; $('top').hidden = false; $('code').textContent = net ? 'TABLE ' + net.code : 'SOLO';
+  $('bShare').hidden = !net; seen.clear(); played.clear(); shownRes = st.phase === 'done'; ui();
+}
+$('bSolo').onclick = named(() => {
+  net = null; st = blank(); A.join(st, pid, store.get('name'), store.get('ubstack', BUYIN)); enterTable();
+});
+$('bCreate').onclick = named(async () => {
+  if (!FS) return toast('Online tables are not set up.');
+  const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; $('bCreate').disabled = true;
+  try {
+    for (let i = 0; i < 5; i++) {
+      const code = Array.from({ length: 4 }, () => AL[Math.random() * AL.length | 0]).join(''), s = blank();
+      A.join(s, pid, store.get('name'), store.get('ubstack', BUYIN)); s.at = Date.now();
+      try { const ut = await fsCreate(code, s); net = { code, ut }; st = s; enterTable(); toast(`Table ${code} is open. Share the code with your crew!`); return; }
+      catch (e) { if (e === 403) return toast('Online tables are locked. Ask the owner to update the Firebase rules.'); if (e !== 409) throw e; }
+    }
+  } catch { toast('Couldn\'t open a table. Check your connection.'); }
+  finally { $('bCreate').disabled = false; }
+});
+function openJoin() { modal('mJoin'); $('eJoin').textContent = ''; setTimeout(() => $('iCode').focus(), 50); }
+$('bJoin').onclick = named(openJoin);
+$('fJoin').onsubmit = async e => {
+  e.preventDefault(); const code = $('iCode').value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (code.length !== 4) { $('eJoin').textContent = 'CODES HAVE 4 LETTERS'; return; }
+  if (!store.get('name')) return askName(() => $('fJoin').requestSubmit());
+  $('eJoin').textContent = 'LOOKING…';
+  try {
+    const d = await fsGet(code); if (!d) { $('eJoin').textContent = 'NO TABLE WITH THAT CODE'; return; }
+    net = { code, ut: d.ut }; st = d.st;
+    const r = await act(s => A.join(s, pid, store.get('name'), store.get('ubstack', BUYIN)));
+    if (r === 'full') { net = null; st = null; $('eJoin').textContent = 'TABLE IS FULL (5/5)'; return; }
+    if (!r) { net = null; st = null; $('eJoin').textContent = 'COULDN\'T JOIN. TRY AGAIN.'; return; }
+    modal(null); enterTable(); history.replaceState(null, '', location.pathname);
+  } catch (err) { $('eJoin').textContent = err === 403 ? 'ONLINE TABLES ARE LOCKED' : 'CONNECTION PROBLEM. TRY AGAIN.'; }
+};
+$('bRules').onclick = $('bRules2').onclick = () => { sfx.click(); modal('mRules'); };
+$('bMenu').onclick = () => { sfx.click(); $('bMute').textContent = 'SOUND: ' + (muted ? 'OFF' : 'ON'); modal('mSet'); };
+$('bMute').onclick = () => { muted = !muted; store.set('ubmute', muted); $('bMute').textContent = 'SOUND: ' + (muted ? 'OFF' : 'ON'); sfx.click(); };
+$('bShare').onclick = async () => {
+  const url = `${location.origin}${location.pathname}?t=${net.code}`, text = `Underground Bestie: join table ${net.code}`;
+  try { if (navigator.share) await navigator.share({ title: 'Underground Bestie', text, url }); else { await navigator.clipboard.writeText(url); toast('Link copied!'); } } catch {}
+};
+$('bLeave').onclick = async () => { sfx.click(); modal(null); leaving = true; if (net) await act(s => A.leave(s, pid)); leaving = false; toMenu(); };
+function toMenu() { net = null; st = null; modal(null); showMenu(); }
+
+let uiKey = '';
+const TI = `<img class="tube" src="${TUBE}" alt="sunscreen">`;
+function ui() {
+  if (!st) return;
+  const i = seatOf(st, pid), s = st.seats[i]; if (!s) return;
+  $('stack').textContent = fmt(s.stack - (st.phase === 'bet' && !s.ready ? myBet : 0));
+  let msg = '', b = '';
+  const who = st.turn && st.seats[st.turn.s], waitTurn = who && who.pid !== pid ? `WAITING FOR <b>${esc(who.name)}</b>…<div class="timer"><i id="tbar"></i></div>` : '';
+  if (st.phase === 'bet') {
+    if (s.stack < 10) { msg = 'OUT OF SUNSCREEN!'; b = `<button class="px green" data-a="spot">BESTIE SPOTS YOU ${TI}${SPOT}</button>`; }
+    else if (s.ready) { const n = st.seats.filter(x => x && x.ready).length, m = st.seats.filter(x => x && x.stack >= 10).length; msg = `READY! <b>${n}/${m}</b> PLAYERS IN`; b = `<button class="px cyan" data-a="now">DEAL NOW</button>`; }
+    else {
+      myBet = Math.max(0, Math.min(myBet, Math.floor(s.stack / 5) * 5));
+      msg = myBet ? `YOUR BET: ${TI}<b>${fmt(myBet)}</b>` : 'PLACE YOUR BET';
+      b = `<div class="chips">${[10, 50, 100, 500].map(v => `<button class="cbtn c${v}" data-a="chip" data-v="${v}" ${myBet + v > s.stack ? 'disabled' : ''}><span>${v}</span></button>`).join('')}</div>
+        <button class="px dark" data-a="clear" ${myBet ? '' : 'disabled'}>CLEAR</button><button class="px" data-a="deal" ${myBet >= 10 ? '' : 'disabled'}>${net ? 'READY' : 'DEAL'}</button>`;
+    }
+  } else if (st.phase === 'insure') {
+    if (s.hands.length && s.ins === null) { const cost = s.hands[0].bet / 2; msg = 'BESTIE SHOWS AN ACE.<br>INSURANCE?'; b = `<button class="px cyan" data-a="insY" ${s.stack >= cost ? '' : 'disabled'}>YES ${TI}${fmt(cost)}</button><button class="px dark" data-a="insN">NO THANKS</button>`; }
+    else msg = 'WAITING FOR INSURANCE…<div class="timer"><i id="tbar"></i></div>';
+  } else if (st.phase === 'play') {
+    const c = cur(st, pid);
+    if (c) {
+      const h = c.h, two = h.cards.length === 2, canSplit = two && cval(h.cards[0]) === cval(h.cards[1]) && s.hands.length < 4 && s.stack >= h.bet;
+      msg = `YOUR MOVE · <b>${handLabel(h)}</b>` + (s.hands.length > 1 ? ` · HAND ${st.turn.h + 1}/${s.hands.length}` : '') + (net ? '<div class="timer"><i id="tbar"></i></div>' : '');
+      b = `<button class="px green" data-a="hit">HIT</button><button class="px red" data-a="stand">STAND</button>
+        <button class="px cyan" data-a="double" ${two && s.stack >= h.bet ? '' : 'disabled'}>DOUBLE</button><button class="px pink" data-a="split" ${canSplit ? '' : 'disabled'}>SPLIT</button>`;
+    } else msg = s.hands.length ? waitTurn || 'BESTIE IS DEALING…' : 'SITTING OUT THIS HAND<br>' + waitTurn;
+  } else if (st.phase === 'done') {
+    if (!shownRes) msg = 'BESTIE REVEALS…';
+    else {
+      const v = myNet();
+      msg = v == null ? 'HAND OVER' : v > 0 ? `YOU WIN <b>+${fmt(v)}</b> SUNSCREEN!` : v < 0 ? `BESTIE TAKES <b>${fmt(-v)}</b> SUNSCREEN` : (st.seats[i].hands.length > 1 ? 'YOU BROKE EVEN' : 'PUSH · BET RETURNED');
+      b = `<button class="px wide" data-a="next">NEXT HAND</button>`;
+    }
+  }
+  const key = msg + '|' + b + busy;
+  if (key !== uiKey) { uiKey = key; $('panel').innerHTML = `<div class="st">${msg}</div><div class="bt">${b}</div>`; if (busy) $('panel').querySelectorAll('button').forEach(x => x.disabled = true); }
+}
+$('panel').onclick = e => {
+  const bt = e.target.closest('[data-a]'); if (!bt || bt.disabled || busy) return;
+  const a = bt.dataset.a;
+  if (a === 'chip') { myBet += +bt.dataset.v; sfx.chip(); return ui(); }
+  if (a === 'clear') { myBet = 0; sfx.click(); return ui(); }
+  sfx.click();
+  if (a === 'deal') { store.set('ublast', myBet); return act(s => A.ready(s, pid, myBet)); }
+  const map = { now: s => A.dealNow(s, pid), insY: s => A.insure(s, pid, true), insN: s => A.insure(s, pid, false), hit: s => A.hit(s, pid), stand: s => A.stand(s, pid),
+    double: s => A.double(s, pid), split: s => A.split(s, pid), next: s => A.next(s), spot: s => A.spot(s, pid) };
+  act(map[a]);
+};
+window.__ub = { get st() { return st; }, A, total, act, get net() { return net; } };   // for automated play-tests
+</script>
+</body></html>
